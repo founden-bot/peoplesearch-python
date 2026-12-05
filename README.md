@@ -82,7 +82,20 @@ client = PeopleSearchClient()
 
 - **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
 - **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 (5,600 credits). Unused credits never expire.
-- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month.
+- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month. New subscribers get 20% off Month 1 with code `ROLLOVER20` (through December 15, 2026).
 - **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
+
+## Migrating from Proxycurl
+
+Proxycurl shut down on July 4, 2025. Replace the four core Proxycurl calls directly:
+
+| Proxycurl endpoint | `peoplesearch` method |
+| :--- | :--- |
+| Person Profile (`/api/v2/linkedin`) | `client.lookup_linkedin_profile(url)` |
+| Company Profile (`/api/linkedin/company`) | `client.lookup_company(url)` |
+| Person / Employee Search | `client.deliver_people("Engineers at stripe.com", count=25, with_email=True)` |
+| Work Email Lookup | `client.find_linkedin_email(url)` or `client.find_work_email(first, last, domain)` |
+
+See the full [Proxycurl alternatives migration guide](https://peoplesearch.im/blog/best-proxycurl-alternatives-for-developers).
 
 Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
