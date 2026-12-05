@@ -1,0 +1,334 @@
+"""Zero-dependency HTTP client for the PeopleSearch.im REST API."""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, List, Optional
+
+DEFAULT_BASE_URL = "https://peoplesearch.im"
+DEFAULT_TIMEOUT = 30.0
+USER_AGENT = "peoplesearch-python/0.1.0"
+
+
+class PeopleSearchError(Exception):
+    """Raised when the PeopleSearch.im API returns an HTTP error or invalid JSON."""
+
+    def __init__(
+        self,
+        message: str,
+        status_code: Optional[int] = None,
+        payload: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.payload = payload
+
+
+OPENAI_TOOLS: List[Dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_people",
+            "description": "Free plain-English B2B people search. Returns total match count, interpreted criteria, and masked previews.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "Plain-English description of the people to find (role, company, location, industry).",
+                    },
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 25},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "deliver_people",
+            "description": "Unlock full B2B profiles matching a plain-English query, optionally with live verified work emails.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Plain-English search query."},
+                    "count": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
+                    "with_email": {"type": "boolean", "default": True},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_work_email",
+            "description": "Find and live-verify a person's work email from their first name, last name, and company or domain.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "firstname": {"type": "string"},
+                    "lastname": {"type": "string"},
+                    "company_or_domain": {"type": "string"},
+                },
+                "required": ["firstname", "lastname", "company_or_domain"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_linkedin_profile",
+            "description": "Enrich a LinkedIn profile URL into structured role, company, experience, education, and skills JSON.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "url": {"type": "string", "description": "Full LinkedIn profile URL (https://www.linkedin.com/in/...)."}
+                },
+                "required": ["url"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "verify_email",
+            "description": "Check in real time whether an email address is deliverable, undeliverable, risky, or unknown.",
+            "parameters": {
+                "type": "object",
+                "properties": {"email": {"type": "string"}},
+                "required": ["email"],
+            },
+        },
+    },
+]
+
+
+class PeopleSearchClient:
+    """Client for PeopleSearch.im /api/v1/* endpoints.
+
+    Reads ``PEOPLESEARCH_API_KEY`` from the environment when ``api_key`` is omitted.
+    Free searches work even without an API key (rate-limited).
+    """
+
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        self.api_key = (api_key if api_key is not None else os.environ.get("PEOPLESEARCH_API_KEY", "")).strip() or None
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        body: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        url = f"{self.base_url}{path}"
+        if params:
+            clean = {k: v for k, v in params.items() if v is not None}
+            if clean:
+                url = f"{url}?{urllib.parse.urlencode(clean)}"
+
+        headers = {
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        }
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+
+        data: Optional[bytes] = None
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            data = json.dumps(body).encode("utf-8")
+
+        req = urllib.request.Request(url, data=data, headers=headers, method=method.upper())
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                raw = resp.read().decode("utf-8")
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace")
+            payload: Optional[Dict[str, Any]] = None
+            msg = f"HTTP {exc.code} calling {path}"
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    payload = parsed
+                    msg = str(parsed.get("error") or parsed.get("message") or msg)
+            except Exception:
+                if raw:
+                    msg = f"{msg}: {raw[:200]}"
+            raise PeopleSearchError(msg, status_code=exc.code, payload=payload) from exc
+        except urllib.error.URLError as exc:
+            raise PeopleSearchError(f"Network error calling {path}: {exc.reason}") from exc
+
+    # ---- Core Search & Delivery ----
+
+    def search_people(
+        self,
+        query: Optional[str] = None,
+        *,
+        filters: Optional[Dict[str, Any]] = None,
+        limit: Optional[int] = None,
+        page: Optional[int] = None,
+        drop: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Free plain-English or structured people search returning total count and previews."""
+        payload: Dict[str, Any] = {"entity": "people"}
+        if query is not None:
+            payload["query"] = query
+        if filters is not None:
+            payload["filters"] = filters
+        if limit is not None:
+            payload["limit"] = limit
+        if page is not None:
+            payload["page"] = page
+        if drop is not None:
+            payload["drop"] = drop
+        return self._request("POST", "/api/v1/search", body=payload)
+
+    def search_companies(
+        self,
+        query: Optional[str] = None,
+        *,
+        filters: Optional[Dict[str, Any]] = None,
+        limit: Optional[int] = None,
+        page: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Free plain-English or structured company search."""
+        payload: Dict[str, Any] = {"entity": "companies"}
+        if query is not None:
+            payload["query"] = query
+        if filters is not None:
+            payload["filters"] = filters
+        if limit is not None:
+            payload["limit"] = limit
+        if page is not None:
+            payload["page"] = page
+        return self._request("POST", "/api/v1/search", body=payload)
+
+    def deliver_people(
+        self,
+        query: Optional[str] = None,
+        *,
+        filters: Optional[Dict[str, Any]] = None,
+        count: int = 5,
+        page: Optional[int] = None,
+        drop: Optional[List[str]] = None,
+        with_email: bool = False,
+    ) -> Dict[str, Any]:
+        """Unlock full profiles matching a query (1 credit each, +1 per verified work email)."""
+        payload: Dict[str, Any] = {"count": count, "withEmail": with_email}
+        if query is not None:
+            payload["query"] = query
+        if filters is not None:
+            payload["filters"] = filters
+        if page is not None:
+            payload["page"] = page
+        if drop is not None:
+            payload["drop"] = drop
+        return self._request("POST", "/api/v1/deliver", body=payload)
+
+    def reveal_profile(self, token: str, *, with_email: bool = False) -> Dict[str, Any]:
+        """Reveal a single previewed profile by its preview token."""
+        return self._request("POST", "/api/v1/reveal", body={"token": token, "withEmail": with_email})
+
+    def get_work_email(self, person_id: str) -> Dict[str, Any]:
+        """Fetch a verified work email for an already-unlocked profile ID."""
+        return self._request("POST", "/api/v1/email", body={"id": person_id})
+
+    # ---- Single-Lookup Tools (/api/v1/tools) ----
+
+    def run_tool(self, tool: str, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Run any PeopleSearch.im tool by slug."""
+        return self._request("POST", "/api/v1/tools", body={"tool": tool, "input": input_data})
+
+    def find_work_email(self, firstname: str, lastname: str, company_or_domain: str) -> Dict[str, Any]:
+        """Find and live-verify a person's work email by name and company or domain."""
+        return self.run_tool(
+            "work-email-finder",
+            {"firstname": firstname, "lastname": lastname, "companyOrDomain": company_or_domain},
+        )
+
+    def verify_email(self, email: str) -> Dict[str, Any]:
+        """Verify an email address in real time."""
+        return self.run_tool("email-verifier", {"email": email})
+
+    def reverse_email_lookup(self, email: str) -> Dict[str, Any]:
+        """Find the professional profile behind a work email address."""
+        return self.run_tool("reverse-email-lookup", {"email": email})
+
+    def find_company_emails(self, domain_or_company: str) -> Dict[str, Any]:
+        """Find role-based email addresses for a company domain or name."""
+        return self.run_tool("email-finder", {"domainOrCompany": domain_or_company})
+
+    def find_linkedin_profile(
+        self,
+        firstname: str,
+        lastname: str,
+        *,
+        company_or_domain: Optional[str] = None,
+        job_title: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Find a person's LinkedIn profile URL from their name and optional company or title."""
+        inp: Dict[str, Any] = {"firstname": firstname, "lastname": lastname}
+        if company_or_domain:
+            inp["companyOrDomain"] = company_or_domain
+        if job_title:
+            inp["jobTitle"] = job_title
+        return self.run_tool("linkedin-profile-finder", inp)
+
+    def lookup_linkedin_profile(self, url: str) -> Dict[str, Any]:
+        """Enrich a LinkedIn profile URL into structured JSON."""
+        return self.run_tool("linkedin-profile-lookup", {"url": url})
+
+    def find_linkedin_email(self, url: str) -> Dict[str, Any]:
+        """Find the live-verified work email behind a LinkedIn profile URL."""
+        return self.run_tool("linkedin-email-finder", {"url": url})
+
+    def lookup_company(self, url: str) -> Dict[str, Any]:
+        """Enrich a LinkedIn company URL into structured firmographics."""
+        return self.run_tool("company-lookup", {"url": url})
+
+    # ---- Account & Contacts ----
+
+    def credits(self) -> Dict[str, Any]:
+        """Return the authenticated account's current credit balance."""
+        return self._request("GET", "/api/v1/credits")
+
+    def contacts(self, *, limit: Optional[int] = None) -> Dict[str, Any]:
+        """List unlocked contacts on the authenticated account."""
+        return self._request("GET", "/api/v1/contacts", params={"limit": limit})
+
+    # ---- Agent Helper ----
+
+    def run_openai_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a tool call matching one of OPENAI_TOOLS."""
+        if name == "search_people":
+            return self.search_people(arguments["query"], limit=arguments.get("limit"))
+        if name == "deliver_people":
+            return self.deliver_people(
+                arguments["query"],
+                count=arguments.get("count", 5),
+                with_email=bool(arguments.get("with_email", True)),
+            )
+        if name == "find_work_email":
+            return self.find_work_email(
+                arguments["firstname"],
+                arguments["lastname"],
+                arguments["company_or_domain"],
+            )
+        if name == "lookup_linkedin_profile":
+            return self.lookup_linkedin_profile(arguments["url"])
+        if name == "verify_email":
+            return self.verify_email(arguments["email"])
+        raise ValueError(f"Unknown PeopleSearch tool: {name}")
