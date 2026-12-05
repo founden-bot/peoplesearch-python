@@ -81,8 +81,8 @@ client = PeopleSearchClient()
 ## Pricing
 
 - **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
-- **Pay-as-you-go credit packs:** from $5 (100 credits) to $349 (10,000 credits). Unused credits never expire.
-- **Monthly Rollover Plans:** Starter ($19/mo, 500 credits), Growth ($49/mo, 1,500 credits), or Scale ($149/mo, 5,000 credits). Unused credits roll over every month.
+- **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 (5,600 credits). Unused credits never expire.
+- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month.
 - **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
 
 Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
