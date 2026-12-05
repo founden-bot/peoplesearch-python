@@ -1,0 +1,88 @@
+# peoplesearch
+
+Official zero-dependency Python SDK and CLI for [PeopleSearch.im](https://peoplesearch.im): plain-English B2B people search, LinkedIn profile enrichment, company lookup, and live SMTP-verified work emails.
+
+Built for Python apps, enrichment pipelines, Proxycurl migrations, and AI agents (OpenAI, Anthropic, LangChain, CrewAI, PydanticAI).
+
+## Install
+
+```bash
+pip install peoplesearch
+```
+
+Zero third-party dependencies (Python 3.9+ standard library only).
+
+## Quick start
+
+Get an API key (`sk_sift_...`) at [peoplesearch.im/developers](https://peoplesearch.im/developers) (new accounts start with 10 free credits; searching is free).
+
+```python
+from peoplesearch import PeopleSearchClient
+
+client = PeopleSearchClient()  # reads PEOPLESEARCH_API_KEY from environment
+
+# 1. Free plain-English B2B people search (returns total + masked previews)
+preview = client.search_people("Heads of Engineering at Series A startups in London")
+print(preview["total"], len(preview.get("previews", [])))
+
+# 2. Deliver full profiles + live verified work emails
+leads = client.deliver_people(
+    "VP Sales at SaaS companies in New York",
+    count=10,
+    with_email=True,
+)
+
+# 3. Find a verified work email by name + company/domain (refunded on miss)
+email = client.find_work_email(
+    firstname="Jane",
+    lastname="Smith",
+    company_or_domain="stripe.com",
+)
+
+# 4. LinkedIn profile enrichment (Proxycurl replacement)
+profile = client.lookup_linkedin_profile("https://www.linkedin.com/in/williamhgates")
+
+# 5. LinkedIn URL -> verified work email
+li_email = client.find_linkedin_email("https://www.linkedin.com/in/williamhgates")
+
+# 6. Company firmographics from LinkedIn company URL
+company = client.lookup_company("https://www.linkedin.com/company/stripe")
+
+# 7. Real-time email verification
+verdict = client.verify_email("contact@stripe.com")
+
+# 8. Check credit balance
+print(client.credits())
+```
+
+## CLI
+
+```bash
+export PEOPLESEARCH_API_KEY="sk_sift_..."
+
+peoplesearch search "CFOs at fintech startups in Berlin"
+peoplesearch email --first Jane --last Smith --company stripe.com
+peoplesearch verify contact@stripe.com
+peoplesearch linkedin https://www.linkedin.com/in/williamhgates
+peoplesearch credits
+```
+
+## AI agent tool definitions
+
+Use `OPENAI_TOOLS` with OpenAI, Anthropic, or any tool-calling loop, and dispatch calls with `client.run_openai_tool(name, arguments)`:
+
+```python
+from peoplesearch import OPENAI_TOOLS, PeopleSearchClient
+
+client = PeopleSearchClient()
+# Pass OPENAI_TOOLS to client.chat.completions.create(tools=OPENAI_TOOLS, ...)
+```
+
+## Pricing
+
+- **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
+- **Pay-as-you-go credit packs:** from $5 (100 credits) to $349 (10,000 credits). Unused credits never expire.
+- **Monthly Rollover Plans:** Starter ($19/mo, 500 credits), Growth ($49/mo, 1,500 credits), or Scale ($149/mo, 5,000 credits). Unused credits roll over every month.
+- **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
+
+Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
