@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peoplesearch"
-version = "0.1.0"
+version = "0.2.0"
 description = "Official Python SDK and CLI for PeopleSearch.im: B2B people search, LinkedIn profile enrichment, company lookup, and live verified work emails."
 readme = "README.md"
 license = {text = "MIT"}
@@ -22,8 +22,12 @@ keywords = [
   "b2b-leads",
   "lead-enrichment",
   "ai-agents",
+  "langchain",
   "mcp",
 ]
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.2"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
