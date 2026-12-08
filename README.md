@@ -7,7 +7,7 @@ Built for Python apps, enrichment pipelines, Proxycurl migrations, and AI agents
 ## Install
 
 ```bash
-pip install peoplesearch
+pip install git+https://github.com/founden-bot/peoplesearch-python.git
 ```
 
 Zero third-party dependencies (Python 3.9+ standard library only).
@@ -54,6 +54,17 @@ verdict = client.verify_email("contact@stripe.com")
 # 8. Check credit balance
 print(client.credits())
 ```
+
+## Recipe: a CSV of companies to contacts
+
+[`examples/company_list_to_contacts.py`](examples/company_list_to_contacts.py) needs nothing but Python 3.8+: it reads a CSV of company websites, LinkedIn company pages or names, finds the people you name at each (founder, head of sales, HR manager, in plain words) and writes them back as a CSV with their verified work emails.
+
+```bash
+export PEOPLESEARCH_API_KEY=sk_sift_...
+python3 examples/company_list_to_contacts.py companies.csv --who "Founder, CEO or owner" --per 2 > contacts.csv
+```
+
+A company where nobody holds the role is skipped for free, and the run stops cleanly when credits run out. The same job without code, with a free preview of who is at each company: [peoplesearch.im/tools/company-list](https://peoplesearch.im/tools/company-list). Walkthrough: [peoplesearch.im/developers/python](https://peoplesearch.im/developers/python).
 
 ## CLI
 
