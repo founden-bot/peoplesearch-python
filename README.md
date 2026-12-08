@@ -78,6 +78,18 @@ peoplesearch linkedin https://www.linkedin.com/in/williamhgates
 peoplesearch credits
 ```
 
+## LangChain & LangGraph (`PeopleSearchToolkit`)
+
+Use `PeopleSearchToolkit` or `get_langchain_tools()` to drop all 6 PeopleSearch.im tools straight into any LangChain or LangGraph agent:
+
+```python
+from peoplesearch import PeopleSearchToolkit
+
+tools = PeopleSearchToolkit().get_tools()  # reads PEOPLESEARCH_API_KEY
+```
+
+See the complete runnable script in [`examples/langchain_lead_agent.py`](examples/langchain_lead_agent.py) and ready-to-run Clay / n8n / LangChain templates at [peoplesearch.im/developers/templates](https://peoplesearch.im/developers/templates).
+
 ## AI agent tool definitions
 
 Use `OPENAI_TOOLS` with OpenAI, Anthropic, or any tool-calling loop, and dispatch calls with `client.run_openai_tool(name, arguments)`:
