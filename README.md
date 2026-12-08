@@ -7,7 +7,7 @@ Built for Python apps, enrichment pipelines, Proxycurl migrations, and AI agents
 ## Install
 
 ```bash
-pip install git+https://github.com/founden-bot/peoplesearch-python.git
+pip install peoplesearch
 ```
 
 Zero third-party dependencies (Python 3.9+ standard library only).
