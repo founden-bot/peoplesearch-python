@@ -25,9 +25,6 @@ keywords = [
   "langchain",
   "mcp",
 ]
-
-[project.optional-dependencies]
-langchain = ["langchain-core>=0.2"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -41,6 +38,9 @@ classifiers = [
   "Topic :: Internet :: WWW/HTTP",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.2"]
 
 [project.urls]
 Homepage = "https://peoplesearch.im"
