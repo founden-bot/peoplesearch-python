@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agno-peoplesearch"
+version = "0.1.0"
+description = "PeopleSearch.im toolkit for Agno agents: B2B people search, verified work emails and company intelligence."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+  {name = "PeopleSearch.im", email = "hello@peoplesearch.im"}
+]
+keywords = [
+  "agno",
+  "agno-tools",
+  "agents",
+  "peoplesearch",
+  "people-search",
+  "email-finder",
+  "email-verification",
+  "linkedin",
+  "b2b-leads",
+  "ai-agents"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "peoplesearch>=0.4.0",
+  "agno>=3.3",
+]
+
+[project.urls]
+Homepage = "https://peoplesearch.im/developers?utm_source=pypi&utm_medium=package&utm_campaign=agno-peoplesearch"
+Pricing = "https://peoplesearch.im/pricing?utm_source=pypi&utm_medium=package&utm_campaign=agno-peoplesearch"
+Repository = "https://github.com/founden-bot/peoplesearch-python/tree/main/integrations/agno-peoplesearch"
+Issues = "https://github.com/founden-bot/peoplesearch-python/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

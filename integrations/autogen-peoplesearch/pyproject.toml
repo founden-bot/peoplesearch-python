@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autogen-peoplesearch"
+version = "0.1.0"
+description = "PeopleSearch.im tools for AutoGen agents: B2B people search, verified work emails and company intelligence."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "PeopleSearch.im", email = "hello@peoplesearch.im"}
+]
+keywords = [
+  "autogen",
+  "autogen-core",
+  "autogen-agentchat",
+  "agents",
+  "peoplesearch",
+  "people-search",
+  "email-finder",
+  "email-verification",
+  "linkedin",
+  "b2b-leads"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "peoplesearch>=0.4.0",
+  "autogen-core>=0.7",
+]
+
+[project.urls]
+Homepage = "https://peoplesearch.im/developers?utm_source=pypi&utm_medium=package&utm_campaign=autogen-peoplesearch"
+Pricing = "https://peoplesearch.im/pricing?utm_source=pypi&utm_medium=package&utm_campaign=autogen-peoplesearch"
+Repository = "https://github.com/founden-bot/peoplesearch-python/tree/main/integrations/autogen-peoplesearch"
+Issues = "https://github.com/founden-bot/peoplesearch-python/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
