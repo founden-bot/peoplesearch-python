@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        notebook: [quickstart, langchain, crewai, openai_agents, pydantic_ai, llamaindex]
+        notebook: [quickstart, langchain, crewai, openai_agents, pydantic_ai, llamaindex, haystack, smolagents, agno, google_adk, autogen, dspy]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

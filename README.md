@@ -90,12 +90,12 @@ top-up link. Each is tested against the framework's current release.
 | OpenAI Agents SDK | `pip install openai-agents-peoplesearch` | [README](integrations/openai-agents-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/openai_agents.ipynb) |
 | PydanticAI | `pip install pydantic-ai-peoplesearch` | [README](integrations/pydantic-ai-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/pydantic_ai.ipynb) |
 | LlamaIndex | `pip install llama-index-tools-peoplesearch` | [README](integrations/llama-index-tools-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/llamaindex.ipynb) |
-| Hugging Face smolagents | `pip install smolagents-peoplesearch` | [README](integrations/smolagents-peoplesearch) |
-| Haystack | `pip install peoplesearch-haystack` | [README](integrations/peoplesearch-haystack) |
-| Agno | `pip install agno-peoplesearch` | [README](integrations/agno-peoplesearch) |
-| Google ADK | `pip install google-adk-peoplesearch` | [README](integrations/google-adk-peoplesearch) |
-| AutoGen | `pip install autogen-peoplesearch` | [README](integrations/autogen-peoplesearch) |
-| DSPy | `pip install dspy-peoplesearch` | [README](integrations/dspy-peoplesearch) |
+| Hugging Face smolagents | `pip install smolagents-peoplesearch` | [README](integrations/smolagents-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/smolagents.ipynb) |
+| Haystack | `pip install peoplesearch-haystack` | [README](integrations/peoplesearch-haystack) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/haystack.ipynb) |
+| Agno | `pip install agno-peoplesearch` | [README](integrations/agno-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/agno.ipynb) |
+| Google ADK | `pip install google-adk-peoplesearch` | [README](integrations/google-adk-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/google_adk.ipynb) |
+| AutoGen | `pip install autogen-peoplesearch` | [README](integrations/autogen-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/autogen.ipynb) |
+| DSPy | `pip install dspy-peoplesearch` | [README](integrations/dspy-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/dspy.ipynb) |
 | MCP (local, stdio) | `uvx peoplesearch-mcp` or `docker run -i --rm -e PEOPLESEARCH_API_KEY ghcr.io/founden-bot/peoplesearch-mcp` | [README](integrations/peoplesearch-mcp) |
 | GitHub Actions | `uses: founden-bot/peoplesearch-action@v1` | [README](https://github.com/founden-bot/peoplesearch-action) |
 
@@ -103,6 +103,7 @@ No install at all: MCP hosts that take remote servers (Claude, ChatGPT, Cursor a
 `https://peoplesearch.im/api/mcp`, which signs in with OAuth.
 
 Start with the [quickstart notebook](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/quickstart.ipynb): it runs the free search with no account.
+When you need more credits, [buy 100 for $5](https://peoplesearch.im/pricing?pack=starter&utm_source=github&utm_medium=readme&utm_campaign=peoplesearch-python) (one-time, opens Stripe checkout).
 
 `from peoplesearch import PeopleSearchToolkit` (the LangChain toolkit bundled in 0.2/0.3) still works; new code should use `langchain-peoplesearch`.
 
