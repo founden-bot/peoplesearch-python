@@ -78,17 +78,33 @@ peoplesearch linkedin https://www.linkedin.com/in/williamhgates
 peoplesearch credits
 ```
 
-## LangChain & LangGraph (`PeopleSearchToolkit`)
+## Framework integrations
 
-Use `PeopleSearchToolkit` or `get_langchain_tools()` to drop all 6 PeopleSearch.im tools straight into any LangChain or LangGraph agent:
+Each package wraps `peoplesearch.tools` (below), so every framework gets the same 9 tools with the same names, schemas and
+top-up link. Each is tested against the framework's current release.
 
-```python
-from peoplesearch import PeopleSearchToolkit
+| Framework | Install | Guide |
+|---|---|---|
+| LangChain / LangGraph | `pip install langchain-peoplesearch` | [README](integrations/langchain-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/langchain.ipynb) |
+| CrewAI | `pip install crewai-peoplesearch` | [README](integrations/crewai-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/crewai.ipynb) |
+| OpenAI Agents SDK | `pip install openai-agents-peoplesearch` | [README](integrations/openai-agents-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/openai_agents.ipynb) |
+| PydanticAI | `pip install pydantic-ai-peoplesearch` | [README](integrations/pydantic-ai-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/pydantic_ai.ipynb) |
+| LlamaIndex | `pip install llama-index-tools-peoplesearch` | [README](integrations/llama-index-tools-peoplesearch) · [Colab](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/llamaindex.ipynb) |
+| Hugging Face smolagents | `pip install smolagents-peoplesearch` | [README](integrations/smolagents-peoplesearch) |
+| Haystack | `pip install peoplesearch-haystack` | [README](integrations/peoplesearch-haystack) |
+| Agno | `pip install agno-peoplesearch` | [README](integrations/agno-peoplesearch) |
+| Google ADK | `pip install google-adk-peoplesearch` | [README](integrations/google-adk-peoplesearch) |
+| AutoGen | `pip install autogen-peoplesearch` | [README](integrations/autogen-peoplesearch) |
+| DSPy | `pip install dspy-peoplesearch` | [README](integrations/dspy-peoplesearch) |
+| MCP (local, stdio) | `uvx peoplesearch-mcp` or `docker run -i --rm -e PEOPLESEARCH_API_KEY ghcr.io/founden-bot/peoplesearch-mcp` | [README](integrations/peoplesearch-mcp) |
+| GitHub Actions | `uses: founden-bot/peoplesearch-action@v1` | [README](https://github.com/founden-bot/peoplesearch-action) |
 
-tools = PeopleSearchToolkit().get_tools()  # reads PEOPLESEARCH_API_KEY
-```
+No install at all: MCP hosts that take remote servers (Claude, ChatGPT, Cursor and others) can use the hosted server at
+`https://peoplesearch.im/api/mcp`, which signs in with OAuth.
 
-See the complete runnable script in [`examples/langchain_lead_agent.py`](examples/langchain_lead_agent.py) and ready-to-run Clay / n8n / LangChain templates at [peoplesearch.im/developers/templates](https://peoplesearch.im/developers/templates).
+Start with the [quickstart notebook](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/quickstart.ipynb): it runs the free search with no account.
+
+`from peoplesearch import PeopleSearchToolkit` (the LangChain toolkit bundled in 0.2/0.3) still works; new code should use `langchain-peoplesearch`.
 
 ## AI agent tools for any framework (`peoplesearch.tools`)
 

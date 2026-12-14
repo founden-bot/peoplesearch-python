@@ -1,0 +1,38 @@
+name: Notebooks
+
+# Runs every guide notebook top to bottom as a reader would in Colab with no keys: installs, the free search through
+# each framework's tools, and the agent cells skipping themselves without a model key.
+
+on:
+  push:
+    branches: [main]
+    paths: ["examples/notebooks/**", ".github/workflows/notebooks.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        notebook: [quickstart, langchain, crewai, openai_agents, pydantic_ai, llamaindex]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q nbclient nbformat ipykernel
+      - name: Execute ${{ matrix.notebook }}
+        run: |
+          python - <<'PY'
+          import nbformat, sys
+          from nbclient import NotebookClient
+          name = "${{ matrix.notebook }}"
+          nb = nbformat.read(f"examples/notebooks/{name}.ipynb", as_version=4)
+          NotebookClient(nb, timeout=600, kernel_name="python3").execute()
+          text = "\n".join(o.get("text", "") for c in nb.cells if c.cell_type == "code" for o in c.get("outputs", []) if o.get("output_type") == "stream")
+          print(text[-3000:])
+          assert " matches | understood as: " in text, "the free search printed no matches"
+          PY

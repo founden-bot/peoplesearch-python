@@ -1,0 +1,78 @@
+name: Docker image (peoplesearch-mcp)
+
+# Builds ghcr.io/founden-bot/peoplesearch-mcp from the PyPI release named in integrations/peoplesearch-mcp/pyproject.toml,
+# then starts the pushed image and speaks MCP to it over stdio (initialize, tools/list, one free search).
+
+on:
+  push:
+    tags: ["peoplesearch-mcp-docker-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/founden-bot/peoplesearch-mcp
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(python3 -c 'import tomllib;print(tomllib.load(open("integrations/peoplesearch-mcp/pyproject.toml","rb"))["project"]["version"])')" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: integrations/peoplesearch-mcp/docker
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: VERSION=${{ steps.v.outputs.version }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.v.outputs.version }}
+            ${{ env.IMAGE }}:latest
+
+  smoke:
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Speak MCP to the pushed image
+        env:
+          TAG: ${{ needs.image.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          image = f"{os.environ['IMAGE']}:{os.environ['TAG']}"
+          msgs = [
+              {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "ci", "version": "1"}}},
+              {"jsonrpc": "2.0", "method": "notifications/initialized"},
+              {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+              {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "search_people", "arguments": {"query": "Heads of growth at fintech companies in New York"}}},
+          ]
+          p = subprocess.Popen(["docker", "run", "-i", "--rm", image], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+          replies = {}
+          for m in msgs:
+              p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
+              if "id" in m:
+                  while True:
+                      r = json.loads(p.stdout.readline())
+                      if r.get("id") == m["id"]:
+                          replies[m["id"]] = r; break
+          p.stdin.close(); p.wait(timeout=30)
+          print("server:", replies[1]["result"]["serverInfo"])
+          names = [t["name"] for t in replies[2]["result"]["tools"]]
+          print("tools:", names)
+          assert "search_people" in names and "find_work_email" in names, names
+          found = json.loads(replies[3]["result"]["content"][0]["text"])
+          print("free search:", found.get("ok"), found.get("total"))
+          assert found.get("ok") and found.get("total", 0) > 0, found
+          PY
