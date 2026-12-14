@@ -40,7 +40,7 @@ The tool names, descriptions and argument schemas come from the core [`peoplesea
 |---|---|---|
 | `search_people` | Plain-English B2B people search: match count, understood criteria, masked previews | Free |
 | `search_companies` | Plain-English company search with websites and LinkedIn pages | Free |
-| `company_intel` | Live company intelligence for a domain: WHOIS, mail provider, SPF/DMARC, contacts, tech stack, jobs | Free |
+| `company_intel` | Live company intelligence for a domain: WHOIS, mail provider, SPF/DMARC, contacts, tech stack, jobs | 1 credit |
 | `check_credits` | The account's credit balance | Free |
 | `find_people_with_emails` | Unlock people matching a search as full profiles, with verified work emails | Credits |
 | `find_work_email` | Find and verify one work email from first name, last name and company | Credits |

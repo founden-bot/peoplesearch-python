@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 DEFAULT_BASE_URL = "https://peoplesearch.im"
 DEFAULT_TIMEOUT = 30.0
-USER_AGENT = "peoplesearch-python/0.4.0"
+USER_AGENT = "peoplesearch-python/0.4.1"
 
 
 class PeopleSearchError(Exception):

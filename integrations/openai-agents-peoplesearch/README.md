@@ -48,7 +48,7 @@ The tool names, descriptions and schemas come from the core [peoplesearch](https
 |------|--------------|------|
 | `search_people` | Plain-English B2B people search: match count and masked previews | Free |
 | `search_companies` | Plain-English company search | Free |
-| `company_intel` | Live company intelligence for a domain (WHOIS, mail provider, SPF/DMARC, contacts, tech stack, jobs) | Free |
+| `company_intel` | Live company intelligence for a domain (WHOIS, mail provider, SPF/DMARC, contacts, tech stack, jobs) | 1 credit |
 | `check_credits` | The account's credit balance | Free |
 | `find_people_with_emails` | Unlock full profiles for a search, with verified work emails | Credits |
 | `find_work_email` | Find and verify one person's work email from name and company | Credits |

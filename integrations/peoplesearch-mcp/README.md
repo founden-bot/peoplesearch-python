@@ -57,7 +57,7 @@ local Python server.
 | `find_email_from_linkedin` | Credits | Verified work email for the person behind a LinkedIn URL. |
 | `lookup_linkedin_profile` | Credits | LinkedIn profile URL to structured JSON (role, experience, education, skills). |
 | `verify_email` | Credits | Check whether an email address can receive mail. |
-| `company_intel` | Free | Live public intelligence for a domain: WHOIS, mail provider, contacts, tech stack, jobs. |
+| `company_intel` | 1 credit | Live public intelligence for a domain: WHOIS, mail provider, contacts, tech stack, jobs. |
 | `check_credits` | Free | The account's credit balance. |
 
 ## Credits

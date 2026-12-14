@@ -23,7 +23,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-  "peoplesearch>=0.4.0",
+  "peoplesearch>=0.4.1",
   "pydantic-ai-slim>=2.81",
 ]
 

@@ -30,7 +30,7 @@ agent.print_response("Find 3 heads of growth at Series B fintechs in New York, w
 or to ask for confirmation before credits are spent:
 
 ```python
-PeopleSearchTools(include_tools=["search_people", "search_companies", "company_intel", "check_credits"])
+PeopleSearchTools(include_tools=["search_people", "search_companies", "check_credits"])
 PeopleSearchTools(requires_confirmation_tools=["find_people_with_emails", "find_work_email"])
 ```
 
@@ -45,7 +45,7 @@ PeopleSearchTools(requires_confirmation_tools=["find_people_with_emails", "find_
 | `find_email_from_linkedin` | Credits | Verified work email for the person behind a LinkedIn URL. |
 | `lookup_linkedin_profile` | Credits | LinkedIn profile URL to structured JSON (role, experience, education, skills). |
 | `verify_email` | Credits | Check whether an email address can receive mail. |
-| `company_intel` | Free | Live public intelligence for a domain: WHOIS, mail provider, contacts, tech stack, jobs. |
+| `company_intel` | 1 credit | Live public intelligence for a domain: WHOIS, mail provider, contacts, tech stack, jobs. |
 | `check_credits` | Free | The account's credit balance. |
 
 ## Credits

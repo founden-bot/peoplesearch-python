@@ -137,9 +137,11 @@ TOOLS: List[ToolSpec] = [
     ToolSpec(
         name="company_intel",
         description="Live public company intelligence for a domain: WHOIS age and registrar, mail provider, "
-        "SPF/DMARC, website contact addresses and social links, tech stack and open jobs.",
+        "SPF/DMARC, website contact addresses and social links, tech stack and open jobs. Costs 1 credit, refunded "
+        "when the domain cannot be reached.",
         parameters=_obj({"domain": _DOMAIN}, ["domain"]),
         call=lambda c, a: c.company_intel(a["domain"]),
+        paid=True,
     ),
     ToolSpec(
         name="check_credits",

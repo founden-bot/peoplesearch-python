@@ -16,4 +16,4 @@ __all__ = [
     "run_tool_dict",
     "openai_tool_schemas",
 ]
-__version__ = "0.4.0"
+__version__ = "0.4.1"
