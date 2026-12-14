@@ -90,22 +90,33 @@ tools = PeopleSearchToolkit().get_tools()  # reads PEOPLESEARCH_API_KEY
 
 See the complete runnable script in [`examples/langchain_lead_agent.py`](examples/langchain_lead_agent.py) and ready-to-run Clay / n8n / LangChain templates at [peoplesearch.im/developers/templates](https://peoplesearch.im/developers/templates).
 
-## AI agent tool definitions
+## AI agent tools for any framework (`peoplesearch.tools`)
 
-Use `OPENAI_TOOLS` with OpenAI, Anthropic, or any tool-calling loop, and dispatch calls with `client.run_openai_tool(name, arguments)`:
+`peoplesearch.tools` is the one definition of the agent tools (9 of them: `search_people`, `find_people_with_emails`,
+`search_companies`, `find_work_email`, `find_email_from_linkedin`, `lookup_linkedin_profile`, `verify_email`,
+`company_intel`, `check_credits`). Every framework package wraps it, so the names, descriptions and schemas an agent
+reads are the same everywhere. `run_tool` returns a JSON string and never raises: when the account runs out of credits
+the answer carries a one-click top-up link (`top_up_url`) for the agent to hand the user.
 
 ```python
-from peoplesearch import OPENAI_TOOLS, PeopleSearchClient
+import json
+from openai import OpenAI
+from peoplesearch.tools import openai_tool_schemas, run_tool
 
-client = PeopleSearchClient()
-# Pass OPENAI_TOOLS to client.chat.completions.create(tools=OPENAI_TOOLS, ...)
+llm = OpenAI()
+messages = [{"role": "user", "content": "Find 3 heads of growth at Series B fintechs in New York"}]
+reply = llm.chat.completions.create(model="<your model>", messages=messages, tools=openai_tool_schemas())
+for call in reply.choices[0].message.tool_calls or []:
+    print(run_tool(call.function.name, json.loads(call.function.arguments)))
 ```
+
+`OPENAI_TOOLS` and `client.run_openai_tool()` from 0.2/0.3 still work.
 
 ## Pricing
 
 - **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
 - **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 (5,600 credits). Unused credits never expire.
-- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month. New subscribers get 20% off Month 1 with code `ROLLOVER20` (through December 15, 2026).
+- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month.
 - **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
 
 ## Migrating from Proxycurl

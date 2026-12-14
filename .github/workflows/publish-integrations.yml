@@ -1,0 +1,65 @@
+name: Publish an integration to PyPI
+
+# One workflow for every framework integration under integrations/<pypi-name>/.
+# A release tagged "<pypi-name>-v<version>" (or a manual run naming the folder) tests that package against the
+# current release of its framework, builds it and publishes it to PyPI through a trusted publisher whose
+# environment is "pypi-<pypi-name>" (PyPI binds each project to its own environment).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Folder under integrations/ (its PyPI name)"
+        required: true
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.pkg.outputs.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pkg
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then P="$INPUT_PACKAGE"; else P="${TAG%-v*}"; fi
+          case "$P" in *[!a-z0-9-]*|"") echo "bad package name: $P"; exit 1;; esac
+          test -f "integrations/$P/pyproject.toml" || { echo "no integrations/$P"; exit 1; }
+          echo "package=$P" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test against the framework's current release
+        env:
+          P: ${{ steps.pkg.outputs.package }}
+        run: |
+          python -m pip install --upgrade pip build pytest
+          python -m pip install . "./integrations/$P"
+          if [ -d "integrations/$P/tests" ]; then python -m pytest -q "integrations/$P/tests"; fi
+      - name: Build
+        env:
+          P: ${{ steps.pkg.outputs.package }}
+        run: python -m build "integrations/$P" --outdir dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi-${{ needs.build.outputs.package }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 DEFAULT_BASE_URL = "https://peoplesearch.im"
 DEFAULT_TIMEOUT = 30.0
-USER_AGENT = "peoplesearch-python/0.1.0"
+USER_AGENT = "peoplesearch-python/0.4.0"
 
 
 class PeopleSearchError(Exception):
@@ -120,10 +120,13 @@ class PeopleSearchClient:
         api_key: Optional[str] = None,
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT,
+        integration: Optional[str] = None,
     ) -> None:
         self.api_key = (api_key if api_key is not None else os.environ.get("PEOPLESEARCH_API_KEY", "")).strip() or None
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        # The framework package making the calls (for example "langchain-peoplesearch/0.1.0"), added to the User-Agent.
+        self.user_agent = f"{USER_AGENT} {integration}" if integration else USER_AGENT
 
     def _request(
         self,
@@ -140,7 +143,7 @@ class PeopleSearchClient:
 
         headers = {
             "Accept": "application/json",
-            "User-Agent": USER_AGENT,
+            "User-Agent": self.user_agent,
         }
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -342,7 +345,7 @@ class PeopleSearchClient:
     # ---- Agent Helper ----
 
     def run_openai_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
-        """Execute a tool call matching one of OPENAI_TOOLS."""
+        """Execute a tool call matching one of OPENAI_TOOLS (kept for 0.2/0.3 code; new code uses peoplesearch.tools)."""
         if name == "search_people":
             return self.search_people(arguments["query"], limit=arguments.get("limit"))
         if name == "deliver_people":
