@@ -102,6 +102,8 @@ top-up link. Each is tested against the framework's current release.
 No install at all: MCP hosts that take remote servers (Claude, ChatGPT, Cursor and others) can use the hosted server at
 `https://peoplesearch.im/api/mcp`, which signs in with OAuth.
 
+The same guides for Hugging Face (a Gradio Space), Kaggle and DEV.to are in [`guides/`](guides).
+
 Start with the [quickstart notebook](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/quickstart.ipynb): it runs the free search with no account.
 When you need more credits, [buy 100 for $5](https://peoplesearch.im/pricing?pack=starter&utm_source=github&utm_medium=readme&utm_campaign=peoplesearch-python) (one-time, opens Stripe checkout).
 

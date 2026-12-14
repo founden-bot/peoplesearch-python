@@ -1,0 +1,54 @@
+name: Guides
+
+# Runs the platform guides under guides/ the way each platform will: the Kaggle notebook end to end, and the
+# Hugging Face Space's search function (without launching the UI), both keyless.
+on:
+  push:
+    branches: [main]
+    paths: ["guides/**", ".github/workflows/guides.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+
+jobs:
+  kaggle-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q nbclient nbformat ipykernel
+      - name: Execute the Kaggle notebook
+        run: |
+          python - <<'PY'
+          import nbformat, sys
+          from nbclient import NotebookClient
+          nb = nbformat.read("guides/kaggle/peoplesearch-quickstart.ipynb", as_version=4)
+          NotebookClient(nb, timeout=600, kernel_name="python3").execute()
+          text = "\n".join(o.get("text", "") for c in nb.cells if c.cell_type == "code" for o in c.get("outputs", []) if o.get("output_type") == "stream")
+          print(text[-3000:])
+          sys.exit(0 if " matches | understood as: " in text else 1)
+          PY
+
+  huggingface-space:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the Space installs
+        run: |
+          v=$(sed -n 's/^sdk_version: //p' guides/huggingface-space/README.md)
+          pip install -q "gradio==$v" -r guides/huggingface-space/requirements.txt
+      - name: Run the Space's search
+        working-directory: guides/huggingface-space
+        run: |
+          python - <<'PY'
+          import sys
+          import app
+          summary, rows = app.search(app.EXAMPLES[0])
+          print(summary); print(rows[:3])
+          sys.exit(0 if "people match" in summary and "pricing?pack=starter" in summary else 1)
+          PY

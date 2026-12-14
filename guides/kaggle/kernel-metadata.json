@@ -1,0 +1,21 @@
+{
+  "id": "KAGGLE_USERNAME/b2b-people-search-and-work-emails-in-python",
+  "title": "B2B people search and work emails in Python",
+  "code_file": "peoplesearch-quickstart.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "python",
+    "nlp",
+    "business",
+    "beginner"
+  ],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}
