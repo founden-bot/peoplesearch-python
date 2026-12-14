@@ -1,0 +1,46 @@
+name: Test integrations
+
+# Every push that touches integrations/ (or the core SDK) tests each framework package against its framework's
+# current release, one job per package, without publishing anything.
+
+on:
+  push:
+    paths:
+      - "integrations/**"
+      - "peoplesearch/**"
+      - ".github/workflows/test-integrations.yml"
+  workflow_dispatch:
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.ls.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ls
+        run: |
+          P=$(for d in integrations/*/; do [ -f "$d/pyproject.toml" ] && basename "$d"; done | python3 -c 'import json,sys;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          echo "packages=$P" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: list
+    if: needs.list.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          P: ${{ matrix.package }}
+        run: |
+          python -m pip install --upgrade pip build pytest
+          python -m pip install . "./integrations/$P"
+          python -m pip list 2>/dev/null | grep -iE "peoplesearch|langchain|llama|crewai|pydantic|agents|mcp|smolagents|haystack|agno|adk|autogen|dspy" || true
+          python -m pytest -q "integrations/$P/tests"
+          python -m build "integrations/$P" --outdir "dist/$P"
