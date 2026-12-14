@@ -299,6 +299,36 @@ class PeopleSearchClient:
         """Enrich a LinkedIn company URL into structured firmographics."""
         return self.run_tool("company-lookup", {"url": url})
 
+    # ---- 24/7 Zero-Provider Public-Data Intelligence (/api/v1/tools/<tool>) ----
+
+    def company_intel(self, domain: str) -> Dict[str, Any]:
+        """Live 24/7 company & domain intelligence: contacts, tech stack, WHOIS, DNS/SPF/DMARC, jobs & directors (1 credit)."""
+        return self._request("GET", "/api/v1/tools/company-intel", params={"domain": domain})
+
+    def domain_whois(self, domain: str) -> Dict[str, Any]:
+        """Authoritative RDAP/WHOIS registrar, creation date, domain age, expiry, nameservers & DNSSEC (1 credit)."""
+        return self._request("GET", "/api/v1/tools/domain-whois", params={"domain": domain})
+
+    def website_contacts(self, domain: str) -> Dict[str, Any]:
+        """Live crawled public emails, phone numbers, social links & team LinkedIn URLs from a website (1 credit)."""
+        return self._request("GET", "/api/v1/tools/website-contacts", params={"domain": domain})
+
+    def tech_stack(self, domain: str) -> Dict[str, Any]:
+        """Detect CMS, ecommerce, analytics, CRM, payments, CDN/hosting & JS frameworks on any live website (1 credit)."""
+        return self._request("GET", "/api/v1/tools/tech-stack", params={"domain": domain})
+
+    def email_provider(self, domain: str) -> Dict[str, Any]:
+        """Audit live MX, SPF, DMARC, mail provider (Google/M365), security gateway & authorized senders (1 credit)."""
+        return self._request("GET", "/api/v1/tools/email-provider", params={"domain": domain})
+
+    def company_jobs(self, domain: str) -> Dict[str, Any]:
+        """Pull live open job roles from Greenhouse, Lever, Ashby, Workable, Recruitee & SmartRecruiters (1 credit)."""
+        return self._request("GET", "/api/v1/tools/company-jobs", params={"domain": domain})
+
+    def impressum_lookup(self, domain: str) -> Dict[str, Any]:
+        """Extract legal company name, managing directors, commercial register & VAT ID from public Impressum pages (1 credit)."""
+        return self._request("GET", "/api/v1/tools/impressum-lookup", params={"domain": domain})
+
     # ---- Account & Contacts ----
 
     def credits(self) -> Dict[str, Any]:
