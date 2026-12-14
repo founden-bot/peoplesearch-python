@@ -9,7 +9,7 @@ from agents.tool_context import ToolContext
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import TOOLS
 
-from openai_agents_peoplesearch import MCP_URL, peoplesearch_hosted_mcp, peoplesearch_tools
+from openai_agents_peoplesearch import INTEGRATION, MCP_URL, peoplesearch_hosted_mcp, peoplesearch_tools
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -42,7 +42,7 @@ class OpenAIAgentsToolsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}")
+        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}", integration=INTEGRATION)
         cls.tools = {t.name: t for t in peoplesearch_tools(client=cls.client)}
 
     @classmethod

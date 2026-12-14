@@ -8,7 +8,7 @@ from peoplesearch.tools import TOOLS
 from smolagents import Tool
 from smolagents.tools import validate_tool_arguments
 
-from smolagents_peoplesearch import TOOL_CLASSES, get_tools
+from smolagents_peoplesearch import INTEGRATION, TOOL_CLASSES, get_tools
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -35,7 +35,7 @@ class SmolagentsToolsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}")
+        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}", integration=INTEGRATION)
         cls.tools = {t.name: t for t in get_tools(client=cls.client)}
 
     @classmethod

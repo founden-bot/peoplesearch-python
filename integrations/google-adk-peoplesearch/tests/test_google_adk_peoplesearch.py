@@ -9,7 +9,7 @@ from google.adk.tools.base_tool import BaseTool
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import TOOLS
 
-from google_adk_peoplesearch import get_tools
+from google_adk_peoplesearch import INTEGRATION, get_tools
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -36,7 +36,7 @@ class GoogleADKToolsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}")
+        cls.client = PeopleSearchClient(api_key="sk_test", base_url=f"http://127.0.0.1:{cls.server.server_address[1]}", integration=INTEGRATION)
         cls.tools = {t.name: t for t in get_tools(client=cls.client)}
 
     @classmethod
