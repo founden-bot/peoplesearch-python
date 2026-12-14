@@ -2,7 +2,8 @@
 #   docker run -i --rm -e PEOPLESEARCH_API_KEY ghcr.io/founden-bot/peoplesearch-mcp
 FROM python:3.13-slim
 
-ARG VERSION
+# Docker MCP Catalog builds without build args, so the default is the current PyPI release (the release workflow passes its tag).
+ARG VERSION=0.1.0
 LABEL io.modelcontextprotocol.server.name="im.peoplesearch/email-finder" \
       org.opencontainers.image.title="peoplesearch-mcp" \
       org.opencontainers.image.description="MCP server for PeopleSearch.im: B2B people search, verified work emails, LinkedIn lookups and company intelligence" \
