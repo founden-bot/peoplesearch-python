@@ -1,0 +1,45 @@
+name: Verify published packages
+
+# Installs each named package from PyPI (not from this repository), runs its tests against the installed wheel and
+# the framework's current release, then runs one live free search through the installed core.
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated PyPI names under integrations/"
+        required: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.ls.outputs.packages }}
+    steps:
+      - id: ls
+        env:
+          PKGS: ${{ inputs.packages }}
+        run: echo "packages=$(python3 -c 'import json,os;print(json.dumps([p.strip() for p in os.environ["PKGS"].split(",") if p.strip()]))')" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          P: ${{ matrix.package }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m pip install --upgrade pip pytest
+          for i in 1 2 3 4 5 6; do python -m pip install --no-cache-dir "$P" && break; sleep 30; done
+          python -m pip show "$P" peoplesearch | grep -E "^(Name|Version):"
+          cp -r "$GITHUB_WORKSPACE/integrations/$P/tests" ./tests
+          python -m pytest -q ./tests
+          python -c "import json; from peoplesearch.tools import run_tool; r = json.loads(run_tool('search_people', {'query': 'heads of growth at fintech companies in New York', 'limit': 1})); print('live search ok:', r.get('ok'), 'total:', r.get('total')); assert r.get('ok')"
