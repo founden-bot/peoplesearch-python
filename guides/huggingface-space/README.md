@@ -20,7 +20,7 @@ tags:
 # B2B People Search
 
 Describe who you want in plain English ("Heads of growth at fintech companies in New York") and see how many people
-match, how the request was understood, and the first matches. Searching is free.
+match and a preview of the results. Searching is free.
 
 This Space runs the official [`peoplesearch`](https://pypi.org/project/peoplesearch/) Python SDK, the same calls your
 agent makes through the framework packages:
@@ -38,6 +38,6 @@ agent makes through the framework packages:
 Full profiles and verified work emails cost 1 credit each. A free account comes with free credits
 ([get an API key](https://peoplesearch.im/developers?utm_source=huggingface&utm_medium=space&utm_campaign=people-search)),
 and more are one-time packs: [buy 100 credits for $5](https://peoplesearch.im/pricing?pack=starter&utm_source=huggingface&utm_medium=space&utm_campaign=people-search)
-(opens Stripe checkout, no subscription).
+(one-time pack, select the purchase button to open Stripe checkout).
 
 Code and step-by-step notebooks: [github.com/founden-bot/peoplesearch-python](https://github.com/founden-bot/peoplesearch-python).

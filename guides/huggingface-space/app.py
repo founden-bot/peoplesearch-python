@@ -27,30 +27,26 @@ def search(query: str):
     if not query:
         return "Describe who you are looking for.", []
     data = run_tool_dict("search_people", {"query": query})
+    if data.get("status") == 429:
+        return "The shared search limit has been reached. Try again later or run the SDK with your own key.", []
     if not data.get("ok"):
-        note = data.get("error") or "The search did not run."
-        if data.get("top_up_url"):
-            note += f" [Add credits]({data['top_up_url']})"
-        return note, []
+        return "Search is unavailable. Try a more specific description or try again later.", []
     rows = [
-        [r.get("maskedName") or r.get("name") or "", r.get("title") or "", r.get("industry") or "",
+        [r.get("maskedName") or "", r.get("title") or "", r.get("industry") or "",
          r.get("companySize") or "", r.get("location") or ""]
         for r in (data.get("results") or [])
     ]
     total = data.get("total") or 0
-    summary = (
-        f"**{total:,} people match.** Understood as: {data.get('summary') or query}\n\n"
-        f"Full names, profiles and verified work emails: [get a free API key]({DEVELOPERS}) "
-        f"or [buy 100 credits for $5]({PACK}) (Stripe checkout, no subscription)."
-    )
-    return summary, rows
+    return f"**{total:,} people match.** Showing {len(rows)} previews.", rows
 
 
 with gr.Blocks(title="B2B People Search") as demo:
     gr.Markdown(
         "# B2B People Search\n"
-        "Describe who you want in plain English. Searching is free; see "
-        "[the Python SDK and agent framework packages](https://github.com/founden-bot/peoplesearch-python)."
+        "Search by role, industry and location. The results show masked previews. "
+        "[Python examples](https://github.com/founden-bot/peoplesearch-python)\n\n"
+        f"[API keys and documentation]({DEVELOPERS}) · [100 credits for $5]({PACK}) "
+        "(one-time pack, select Buy to open Stripe)."
     )
     query = gr.Textbox(label="Who are you looking for?", placeholder=EXAMPLES[0])
     run = gr.Button("Search", variant="primary")

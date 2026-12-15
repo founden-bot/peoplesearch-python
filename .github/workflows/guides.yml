@@ -46,9 +46,33 @@ jobs:
         working-directory: guides/huggingface-space
         run: |
           python - <<'PY'
-          import sys
           import app
           summary, rows = app.search(app.EXAMPLES[0])
-          print(summary); print(rows[:3])
-          sys.exit(0 if "people match" in summary and "pricing?pack=starter" in summary else 1)
+          print(summary)
+          assert "people match" in summary and isinstance(rows, list)
+          ui = str(app.demo.get_config_file()["components"])
+          assert "pricing?pack=starter" in ui and "peoplesearch.im/developers" in ui
+          from unittest.mock import patch
+          for status in (402, 429, 503):
+              with patch.object(app, "run_tool_dict", return_value={"ok": False, "status": status, "top_up_url": "private-link"}):
+                  message, rows = app.search("Sample")
+                  assert rows == [] and "private-link" not in message and "people match" not in message
+          with patch.object(app, "run_tool_dict", return_value={"ok": True, "total": 1, "results": [{"name": "unmasked", "maskedName": "A."}]}):
+              _, rows = app.search("Sample")
+              assert rows[0][0] == "A." and "unmasked" not in str(rows)
+          PY
+
+      - name: Check the tutorial, including the approval replay
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          from unittest.mock import patch
+          from peoplesearch import PeopleSearchError
+          guide = Path("guides/devto/give-your-python-agent-b2b-people-search.md").read_text()
+          ns = {}
+          with patch("peoplesearch.PeopleSearchClient.search_people", side_effect=PeopleSearchError("Rate limited", 429)):
+              for block in re.findall(r"```python\n(.*?)```", guide, re.S):
+                  exec(block, ns)
+          assert ns["client"].calls == ns["uncertain"].calls == 1
           PY

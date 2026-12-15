@@ -1,130 +1,127 @@
----
-title: Give your Python AI agent B2B people search and verified work emails
-published: false
-description: One pip install adds plain-English people search and verified work emails to LangChain, CrewAI, PydanticAI, LlamaIndex, OpenAI Agents, smolagents and more. The search is free.
-tags: python, ai, langchain, tutorial
-canonical_url: https://github.com/founden-bot/peoplesearch-python
----
+# How to give a Python agent a people search tool with a hard spending limit
 
-Sales and recruiting agents keep hitting the same wall: the model can write the email, but it cannot find the person.
-This walkthrough gives a Python agent a real B2B people search, in plain English, plus verified work emails, in a few
-lines. The search part is free and runs without an account, so you can try everything below right now.
+A user asks, “How many heads of growth work at fintech companies in New York?” The agent needs a count. Fetching five full profiles and their email addresses would answer a different question and could spend ten credits.
 
-Every snippet here is executed weekly in CI from the
-[notebooks in the repo](https://github.com/founden-bot/peoplesearch-python/tree/main/examples/notebooks).
+We maintain the PeopleSearch.im Python SDK. Here is how to give an agent access to the count while keeping the paid call under the application's control. The example runs without a model, a key or a purchase. It makes one public search. The paid path uses a test double.
 
-## 1. Search in plain English (free, no key)
+## Give the model one tool
 
-```bash
-pip install peoplesearch
-```
+Install the [Python package](https://pypi.org/project/peoplesearch/) with `python -m pip install peoplesearch`. Run the following snippets in the same interpreter.
 
 ```python
-from peoplesearch import run_tool_dict
+from peoplesearch import (
+    PeopleSearchClient,
+    PeopleSearchError,
+    openai_tool_schemas,
+    run_tool_dict,
+)
 
-result = run_tool_dict("search_people", {"query": "Heads of growth at fintech companies in New York"})
-print(result["total"], "matches | understood as:", result["summary"])
-for person in result["results"]:
-    print(person["maskedName"], "|", person["title"], "|", person["location"])
+query = "Heads of growth at fintech companies in New York"
+schemas = openai_tool_schemas(["search_people"])
+assert [s["function"]["name"] for s in schemas] == ["search_people"]
+
+def preview(text):
+    return run_tool_dict(
+        "search_people", {"query": text, "limit": 3},
+        client=PeopleSearchClient(api_key=""),
+    )
+
+result = preview(query)
+if result.get("ok"):
+    print(result["summary"])
+    print(result["total"], "matches")
+    print(len(result.get("results", [])), "previews")
+else:
+    print("Search unavailable", result.get("status"), result.get("error"))
 ```
 
-You get the number of people who match, how the request was understood (role, industry, location), and the first
-matches. Without a key that is 3 results a search and 10 searches a day; a free account's key returns 25 a page with paging.
+The two counts measure different things. The first is the size of the matching population. The second is the size of the page you received. If a shared notebook hits a rate limit, the result can have `ok=False`. Reporting zero matches in that case would turn a failed request into an answer.
 
-Companies work the same way:
+The schema describes what the model can request. The application still has to enforce it. When dispatching a tool call, bind the handler to `preview`. Never forward an arbitrary model-supplied tool name to a client with billing access.
+
+## Put a price on a single approval
+
+Suppose a user later requests five full profiles with work emails. At the [published base rate of $5 per 100 credits](https://peoplesearch.im/pricing?pack=starter), each credit works out to five cents. Each new profile costs one credit, with one more for an email. The email credit is refunded on a miss. Budget for the maximum in advance.
 
 ```python
-run_tool_dict("search_companies", {"query": "Series B fintech companies in New York"})
+def ceiling(count):
+    if type(count) is not int or not 1 <= count <= 100:
+        raise ValueError("Choose between 1 and 100 profiles")
+    return 2 * count
+
+assert ceiling(5) == 10
+print(ceiling(5) * 5, "cents at the base rate")
 ```
 
-## 2. Get the people and their verified work emails
+A subtle bug appears at the boundary. In version 0.4.1, the SDK tool uses `int(a.get("count") or 5)`. A zero can become the default batch of five. Reject zero before it reaches that tool. Reject booleans too, because Python treats `True` as an integer in many contexts.
 
-Unlocking a full profile costs 1 credit and its verified work email 1 more, refunded when no email is found. A free
-account comes with free credits: [get your API key](https://peoplesearch.im/developers?utm_source=devto&utm_medium=article&utm_campaign=python-agents).
+## Exercise the failure path without making a purchase
 
-```bash
-export PEOPLESEARCH_API_KEY=...
-```
+A real deployment would read a key from a secret store on the server, as described in the [API key documentation](https://peoplesearch.im/developers). For this test, inject a client that always returns a payment error. Use a single approval for a fixed query and count. The model never gets to supply the approval.
 
 ```python
-people = run_tool_dict("find_people_with_emails", {
-    "query": "Heads of growth at fintech companies in New York",
-    "count": 5,
-    "with_email": True,
-})
+class EmptyAccount:
+    calls = 0
+
+    def deliver_people(self, query, *, count, with_email):
+        self.calls += 1
+        raise PeopleSearchError("No credits left", status_code=402)
+
+def run_once(client, approvals, approval_id, budget):
+    if approval_id not in approvals:
+        return "missing or already used approval"
+    text, count = approvals[approval_id]
+    if ceiling(count) > budget:
+        return "over budget"
+    del approvals[approval_id]
+    reply = run_tool_dict(
+        "find_people_with_emails",
+        {"query": text, "count": count, "with_email": True},
+        client=client,
+    )
+    if reply.get("status") == 402:
+        return "pause for the account owner"
+    if not reply.get("ok"):
+        return "check the request before retrying"
+    return "completed"
+
+client = EmptyAccount()
+approvals = {"example": (query, 5)}
+assert run_once(client, approvals, "example", 9) == "over budget"
+assert client.calls == 0
+assert run_once(client, approvals, "example", 10) == "pause for the account owner"
+assert run_once(client, approvals, "example", 10) == "missing or already used approval"
+assert client.calls == 1
+assert "example" not in approvals
 ```
 
-## 3. Hand the same tools to your agent framework
+The SDK turns the HTTP error into a dictionary. An exception handler around the tool alone would miss the 402. A real response can include an account-specific `top_up_url`. Keep that URL in the account owner's private interface, outside the agent transcript and shared notebook output.
 
-Each framework package exposes the same tools with the same JSON schemas, so you can switch frameworks without
-rewriting prompts.
+## What changes with two workers?
 
-**LangChain / LangGraph**
+The dictionary above works for a single sequential test. Two workers need a shared transaction that claims the approval and reserves the maximum cost together. Only the worker that claims the approval gets to make the call. If the connection drops after the server processes it, keep that approval pending until you can reconcile the outcome. A retry with a fresh approval could pay twice.
+
+Simulate a timeout after the server receives the request. The only thing the caller knows for sure is that it sent a request. The second attempt must stop before it touches the network.
 
 ```python
-# pip install langchain-peoplesearch langchain langchain-openai
-from langchain.agents import create_agent
-from langchain_peoplesearch import get_tools
+class LostResponse:
+    calls = 0
 
-agent = create_agent("openai:gpt-5.6-luna", tools=get_tools(),
-    system_prompt="You research B2B prospects. Search first (it is free) and only unlock people the user asks for.")
-out = agent.invoke({"messages": [{"role": "user", "content": "How many heads of growth at fintechs in New York can you find?"}]})
-print(out["messages"][-1].content)
+    def deliver_people(self, query, *, count, with_email):
+        self.calls += 1
+        raise TimeoutError("Response lost")
+
+uncertain = LostResponse()
+approvals["next"] = (query, 5)
+try:
+    run_once(uncertain, approvals, "next", 10)
+except TimeoutError:
+    print("Check the original request before authorizing another.")
+
+assert run_once(uncertain, approvals, "next", 10) == "missing or already used approval"
+assert uncertain.calls == 1
 ```
 
-**CrewAI**
+This protects one approval, even when the response disappears. It cannot tell you whether the server charged the account. That is why a production system needs a record of the pending request that survives a restart.
 
-```python
-# pip install crewai-peoplesearch
-from crewai import Agent, Crew, Task
-from crewai_peoplesearch import get_tools
-
-researcher = Agent(role="Sales researcher", goal="Find the right people and their verified work emails",
-                   backstory="You search first, which is free, and never guess an email address.", tools=get_tools())
-task = Task(description="Find 3 heads of growth at fintechs in New York.", expected_output="Title, company, location.", agent=researcher)
-print(Crew(agents=[researcher], tasks=[task]).kickoff())
-```
-
-**PydanticAI**
-
-```python
-# pip install pydantic-ai-peoplesearch "pydantic-ai-slim[openai]"
-from pydantic_ai import Agent
-from pydantic_ai_peoplesearch import peoplesearch_toolset
-
-agent = Agent("openai:gpt-5.6-luna", toolsets=[peoplesearch_toolset()])
-print(agent.run_sync("How many CTOs of Series A startups in Berlin can you find?").output)
-```
-
-The rest, each with a runnable Colab notebook:
-
-| Framework | Install |
-|---|---|
-| LlamaIndex | `pip install llama-index-tools-peoplesearch` |
-| OpenAI Agents SDK | `pip install openai-agents-peoplesearch` |
-| Hugging Face smolagents | `pip install smolagents-peoplesearch` |
-| Haystack | `pip install peoplesearch-haystack` |
-| Agno | `pip install agno-peoplesearch` |
-| Google ADK | `pip install google-adk-peoplesearch` |
-| AutoGen | `pip install autogen-peoplesearch` |
-| DSPy | `pip install dspy-peoplesearch` |
-
-## 4. Or skip the install: MCP
-
-Claude, ChatGPT, Cursor and other MCP hosts can use the hosted server at `https://peoplesearch.im/api/mcp` (OAuth sign-in).
-For local stdio, `uvx peoplesearch-mcp` or `docker run -i --rm -e PEOPLESEARCH_API_KEY ghcr.io/founden-bot/peoplesearch-mcp`.
-
-## 5. When the credits run out
-
-Tools return JSON and never raise. When an account is out of credits, the result says so and carries a `top_up_url`:
-a one-click Stripe checkout for that same API key, which your agent can hand to the user. The credits work on the same
-key as soon as the payment clears.
-
-Packs are one-time, no subscription: $5 for 100 credits, $19 for 500, $50 for 1,800.
-[Buy the $5 pack](https://peoplesearch.im/pricing?pack=starter&utm_source=devto&utm_medium=article&utm_campaign=python-agents) (opens Stripe checkout).
-
-## Links
-
-- Python SDK and all framework packages: [github.com/founden-bot/peoplesearch-python](https://github.com/founden-bot/peoplesearch-python)
-- API reference: [peoplesearch.im/developers](https://peoplesearch.im/developers?utm_source=devto&utm_medium=article&utm_campaign=python-agents)
-- GitHub Action for CI enrichment: [founden-bot/peoplesearch-action](https://github.com/founden-bot/peoplesearch-action)
+*The PeopleSearch.im team used AI to prepare this walkthrough and tested the examples against the Python SDK.*
