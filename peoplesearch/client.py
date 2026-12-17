@@ -166,7 +166,10 @@ class PeopleSearchClient:
                 parsed = json.loads(raw)
                 if isinstance(parsed, dict):
                     payload = parsed
-                    msg = str(parsed.get("error") or parsed.get("message") or msg)
+                    base_msg = str(parsed.get("message") or parsed.get("error") or msg)
+                    top_up = parsed.get("topUp")
+                    buy_url = top_up.get("buyUrl") if isinstance(top_up, dict) else None
+                    msg = f"{base_msg} Top up: {buy_url}" if isinstance(buy_url, str) and buy_url not in base_msg else base_msg
             except Exception:
                 if raw:
                     msg = f"{msg}: {raw[:200]}"
@@ -182,7 +185,7 @@ class PeopleSearchClient:
         *,
         filters: Optional[Dict[str, Any]] = None,
         limit: Optional[int] = None,
-        page: Optional[int] = None,
+        page: Optional[str] = None,
         drop: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Free plain-English or structured people search returning total count and previews."""
@@ -205,7 +208,7 @@ class PeopleSearchClient:
         *,
         filters: Optional[Dict[str, Any]] = None,
         limit: Optional[int] = None,
-        page: Optional[int] = None,
+        page: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Free plain-English or structured company search."""
         payload: Dict[str, Any] = {"entity": "companies"}
@@ -225,12 +228,14 @@ class PeopleSearchClient:
         *,
         filters: Optional[Dict[str, Any]] = None,
         count: int = 5,
-        page: Optional[int] = None,
+        page: Optional[str] = None,
         drop: Optional[List[str]] = None,
-        with_email: bool = False,
+        with_email: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Unlock full profiles matching a query (1 credit each, +1 per verified work email)."""
-        payload: Dict[str, Any] = {"count": count, "withEmail": with_email}
+        payload: Dict[str, Any] = {"count": count}
+        if with_email is not None:
+            payload["withEmail"] = bool(with_email)
         if query is not None:
             payload["query"] = query
         if filters is not None:
@@ -241,9 +246,12 @@ class PeopleSearchClient:
             payload["drop"] = drop
         return self._request("POST", "/api/v1/deliver", body=payload)
 
-    def reveal_profile(self, token: str, *, with_email: bool = False) -> Dict[str, Any]:
+    def reveal_profile(self, token: str, *, with_email: Optional[bool] = None) -> Dict[str, Any]:
         """Reveal a single previewed profile by its preview token."""
-        return self._request("POST", "/api/v1/reveal", body={"token": token, "withEmail": with_email})
+        body: Dict[str, Any] = {"token": token}
+        if with_email is not None:
+            body["withEmail"] = bool(with_email)
+        return self._request("POST", "/api/v1/reveal", body=body)
 
     def get_work_email(self, person_id: str) -> Dict[str, Any]:
         """Fetch a verified work email for an already-unlocked profile ID."""
@@ -332,15 +340,39 @@ class PeopleSearchClient:
         """Extract legal company name, managing directors, commercial register & VAT ID from public Impressum pages (1 credit)."""
         return self._request("GET", "/api/v1/tools/impressum-lookup", params={"domain": domain})
 
-    # ---- Account & Contacts ----
+    def ssl_ct_lookup(self, domain: str) -> Dict[str, Any]:
+        """Inspect live TLS certificate issuer, expiry countdown, SANs & Certificate Transparency subdomains (1 credit)."""
+        return self._request("GET", "/api/v1/tools/ssl-ct-lookup", params={"domain": domain})
+
+    def github_org_signals(self, domain: str) -> Dict[str, Any]:
+        """Read public GitHub org repos, primary languages, followers & 30-day shipping velocity (1 credit)."""
+        return self._request("GET", "/api/v1/tools/github-org-signals", params={"domain": domain})
+
+    def sec_edgar_filings(self, domain: str) -> Dict[str, Any]:
+        """Search official US SEC EDGAR Form D private funding notices and 10-K/S-1/8-K filings (1 credit)."""
+        return self._request("GET", "/api/v1/tools/sec-edgar-filings", params={"domain": domain})
+
+    # ---- Account, Billing & Contacts ----
 
     def credits(self) -> Dict[str, Any]:
         """Return the authenticated account's current credit balance."""
         return self._request("GET", "/api/v1/credits")
 
-    def contacts(self, *, limit: Optional[int] = None) -> Dict[str, Any]:
+    def packs(self) -> Dict[str, Any]:
+        """List live one-time credit packs and monthly rollover plans (public)."""
+        return self._request("GET", "/api/v1/packs")
+
+    def checkout(self, *, pack: Optional[str] = None, plan: Optional[str] = None) -> Dict[str, Any]:
+        """Open a 1-click Stripe Checkout URL for the API key's account."""
+        body: Dict[str, Any] = {"plan": plan} if plan else {"pack": pack or "starter"}
+        return self._request("POST", "/api/v1/checkout", body=body)
+
+    def contacts(self, *, limit: Optional[int] = None, with_email: Optional[bool] = None) -> Dict[str, Any]:
         """List unlocked contacts on the authenticated account."""
-        return self._request("GET", "/api/v1/contacts", params={"limit": limit})
+        params: Dict[str, Any] = {"limit": limit}
+        if with_email is not None:
+            params["withEmail"] = "true" if with_email else "false"
+        return self._request("GET", "/api/v1/contacts", params=params)
 
     # ---- Agent Helper ----
 
