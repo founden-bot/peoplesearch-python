@@ -150,3 +150,11 @@ Proxycurl shut down on July 4, 2025. Replace the four core Proxycurl calls direc
 See the full [Proxycurl alternatives migration guide](https://peoplesearch.im/blog/best-proxycurl-alternatives-for-developers).
 
 Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
+
+## More Developer Guides & Templates
+
+- **HTTP 402 Pay-Per-Call (x402 & Stripe MPP, zero signup):** https://peoplesearch.im/developers/x402
+- **CLI & GitHub Action (`founden-bot/peoplesearch-action@v1`):** https://peoplesearch.im/developers/cli
+- **Ready-to-Run Templates (Clay, n8n, LangChain, CrewAI, OpenAI Agents):** https://peoplesearch.im/developers/templates
+- **Remote MCP Server (Claude, ChatGPT, Cursor, Windsurf):** https://peoplesearch.im/mcp
+- **One-Time Credit Packs (from $5, never expire):** https://peoplesearch.im/pricing
