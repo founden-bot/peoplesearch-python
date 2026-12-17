@@ -23,7 +23,7 @@ client = PeopleSearchClient()  # reads PEOPLESEARCH_API_KEY from environment
 
 # 1. Free plain-English B2B people search (returns total + masked previews)
 preview = client.search_people("Heads of Engineering at Series A startups in London")
-print(preview["total"], len(preview.get("previews", [])))
+print(preview["total"], len(preview.get("results", [])))
 
 # 2. Deliver full profiles + live verified work emails
 leads = client.deliver_people(
@@ -102,8 +102,6 @@ top-up link. Each is tested against the framework's current release.
 No install at all: MCP hosts that take remote servers (Claude, ChatGPT, Cursor and others) can use the hosted server at
 `https://peoplesearch.im/api/mcp`, which signs in with OAuth.
 
-The same guides for Hugging Face (a Gradio Space), Kaggle and DEV.to are in [`guides/`](guides).
-
 Start with the [quickstart notebook](https://colab.research.google.com/github/founden-bot/peoplesearch-python/blob/main/examples/notebooks/quickstart.ipynb): it runs the free search with no account.
 When you need more credits, [buy 100 for $5](https://peoplesearch.im/pricing?pack=starter&utm_source=github&utm_medium=readme&utm_campaign=peoplesearch-python) (one-time, opens Stripe checkout).
 
@@ -152,21 +150,3 @@ Proxycurl shut down on July 4, 2025. Replace the four core Proxycurl calls direc
 See the full [Proxycurl alternatives migration guide](https://peoplesearch.im/blog/best-proxycurl-alternatives-for-developers).
 
 Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
-
-## Run on Apify Store (Pay Per Result, No Login)
-
-Prefer running bulk B2B enrichment inside Apify datasets, schedules, or Apify MCP? PeopleSearch.im publishes **30 pay-per-result Actors** on Apify Store (no LinkedIn cookies, no PeopleSearch.im API key required):
-
-- [Apollo URL Scraper](https://apify.com/peoplesearch/apollo-url-scraper?fpr=hz6zsg): Apollo search URL in, B2B leads + optional verified work emails out ($0.002/lead).
-- [LinkedIn Sales Navigator Scraper](https://apify.com/peoplesearch/linkedin-sales-navigator-scraper?fpr=hz6zsg): Sales Navigator URL in, leads + verified work emails out ($0.003/lead).
-- [Website Contact Details Scraper](https://apify.com/peoplesearch/website-contact-scraper?fpr=hz6zsg): Bulk emails, phones & social links from company websites ($0.003/site).
-- [Tech Stack Detector](https://apify.com/peoplesearch/tech-stack-detector?fpr=hz6zsg): 270+ technologies, CMS, CRM & ad pixels ($0.002/site).
-- [Company Job Openings](https://apify.com/peoplesearch/company-job-openings?fpr=hz6zsg), [SEC Form D Funding Leads](https://apify.com/peoplesearch/sec-form-d-funding-leads?fpr=hz6zsg), [GitHub Org Engineering Signals](https://apify.com/peoplesearch/github-org-intel?fpr=hz6zsg), and [SSL/CT Subdomain Finder](https://apify.com/peoplesearch/ssl-ct-subdomains?fpr=hz6zsg).
-
-Full 30-Actor catalog & code recipes: [peoplesearch.im/developers/apify](https://peoplesearch.im/developers/apify) · [founden-bot/apify-b2b-lead-enrichment-workflows](https://github.com/founden-bot/apify-b2b-lead-enrichment-workflows).
-
-## Postman API Network & HTTP 402 Pay-Per-Call (x402 / Stripe MPP)
-
-- **Public Postman Workspace (all 29 live endpoints):** [PeopleSearch.im on Postman API Network](https://www.postman.com/peoplesearchim/peoplesearch-im-people-search-email-finder-api/overview)
-- **12 HTTP 402 Pay-Per-Call Endpoints (no API key or subscription):** [`/.well-known/x402.json`](https://peoplesearch.im/.well-known/x402.json) covers 6 instant company/domain intelligence endpoints ($0.01 to $0.02/call) plus 6 B2B people and verified email endpoints over Base USDC (x402) and Stripe MPP.
-- **Full OpenAPI 3.1 Spec:** [`https://peoplesearch.im/openapi.json`](https://peoplesearch.im/openapi.json)
