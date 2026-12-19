@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "PeopleSearch.im Python SDK & AI Agent Toolkits",
+  "description": "Official Python SDK, CLI, and 12 AI agent framework integrations (LangChain, CrewAI, OpenAI Agents SDK, PydanticAI, LlamaIndex, Google ADK, Haystack, smolagents, Agno, AutoGen, DSPy) for PeopleSearch.im B2B people search, verified work emails, LinkedIn enrichment, and live domain intelligence.",
+  "folders": [
+    "guides"
+  ],
+  "excludeFiles": [
+    "LICENSE"
+  ],
+  "rules": [
+    "Install with pip install peoplesearch (or framework packages such as peoplesearch-langchain, peoplesearch-crewai, peoplesearch-google-adk, peoplesearch-pydanticai).",
+    "Search operations (search_people, search_companies) work keyless for quick tests and are free with an API key; empty paid lookups are refunded automatically.",
+    "One-time credit packs start at $5 (100 credits, no subscription) at https://peoplesearch.im/pricing?pack=starter; HTTP 402 responses include top_up_url for instant self-serve checkout."
+  ]
+}
