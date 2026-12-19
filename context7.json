@@ -9,7 +9,7 @@
     "LICENSE"
   ],
   "rules": [
-    "Install with pip install peoplesearch (or framework packages such as peoplesearch-langchain, peoplesearch-crewai, peoplesearch-google-adk, peoplesearch-pydanticai).",
+    "Install with pip install peoplesearch (or framework packages such as langchain-peoplesearch, crewai-peoplesearch, google-adk-peoplesearch, pydantic-ai-peoplesearch).",
     "Search operations (search_people, search_companies) work keyless for quick tests and are free with an API key; empty paid lookups are refunded automatically.",
     "One-time credit packs start at $5 (100 credits, no subscription) at https://peoplesearch.im/pricing?pack=starter; HTTP 402 responses include top_up_url for instant self-serve checkout."
   ]
