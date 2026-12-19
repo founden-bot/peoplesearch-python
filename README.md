@@ -158,3 +158,13 @@ Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pr
 - **Ready-to-Run Templates (Clay, n8n, LangChain, CrewAI, OpenAI Agents):** https://peoplesearch.im/developers/templates
 - **Remote MCP Server (Claude, ChatGPT, Cursor, Windsurf):** https://peoplesearch.im/mcp
 - **One-Time Credit Packs (from $5, never expire):** https://peoplesearch.im/pricing
+
+## AI Assistants, MCP & Live Docs (Claude, Perplexity, Gemini CLI, Cursor, Codex)
+
+- **Remote MCP Server (OAuth 2.1 or API key):** `https://peoplesearch.im/api/mcp` ([setup guides for Claude, Perplexity, Gemini CLI, Cursor, Windsurf, Codex & VS Code](https://peoplesearch.im/developers/cookbooks))
+- **Official Claude Plugin:** [PeopleSearch in the Claude Plugin Directory](https://claude.ai/plugins/id/2b4a1146-dc3a-4763-9255-5293552d882d%40anthropic-plugin-directory?via=directory)
+- **Official Gemini CLI Extension:** `gemini extensions install https://github.com/founden-bot/peoplesearch-mcp`
+- **Reusable Agent Skills (`skills.sh`):** `npx -y skills add founden-bot/peoplesearch-mcp`
+- **Live Docs via Context7 MCP:** `/founden-bot/peoplesearch-mcp`, `/founden-bot/peoplesearch-python`, `/founden-bot/peoplesearch-js`
+- **Verified n8n Cloud Node:** `n8n-nodes-peoplesearch` ([n8n guide](https://peoplesearch.im/developers/n8n))
+- **16 Pay-Per-Call HTTP 402 Endpoints (x402 Base USDC & Tempo MPP):** [peoplesearch.im/developers/x402](https://peoplesearch.im/developers/x402)
