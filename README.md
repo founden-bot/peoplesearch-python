@@ -55,6 +55,8 @@ verdict = client.verify_email("contact@stripe.com")
 print(client.credits())
 ```
 
+Running it on a schedule? The same request brings the same people, and the ones you own are free. Add `new_only=True` to skip everyone your account has unlocked before, so each run brings the next people.
+
 ## Recipe: a CSV of companies to contacts
 
 [`examples/company_list_to_contacts.py`](examples/company_list_to_contacts.py) needs nothing but Python 3.8+: it reads a CSV of company websites, LinkedIn company pages or names, finds the people you name at each (founder, head of sales, HR manager, in plain words) and writes them back as a CSV with their verified work emails.
