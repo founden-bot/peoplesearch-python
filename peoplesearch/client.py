@@ -231,11 +231,18 @@ class PeopleSearchClient:
         page: Optional[str] = None,
         drop: Optional[List[str]] = None,
         with_email: Optional[bool] = None,
+        new_only: Optional[bool] = None,
     ) -> Dict[str, Any]:
-        """Unlock full profiles matching a query (1 credit each, +1 per verified work email)."""
+        """Unlock full profiles matching a query (1 credit each, +1 per verified work email).
+
+        `new_only=True` skips people this account has unlocked before, so a script that runs on a
+        schedule gets the next people each time.
+        """
         payload: Dict[str, Any] = {"count": count}
         if with_email is not None:
             payload["withEmail"] = bool(with_email)
+        if new_only is not None:
+            payload["newOnly"] = bool(new_only)
         if query is not None:
             payload["query"] = query
         if filters is not None:
