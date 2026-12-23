@@ -140,7 +140,16 @@ for call in reply.choices[0].message.tool_calls or []:
 
 ## Migrating from Proxycurl
 
-Proxycurl shut down on July 4, 2025. Replace the four core Proxycurl calls directly:
+Proxycurl shut down in July 2025. PeopleSearch.im answers its requests in the same format, so you can keep the `proxycurl-py` package and the code around it. Set two variables:
+
+```bash
+BASE_URL=https://peoplesearch.im/api
+PROXYCURL_API_KEY=sk_sift_...
+```
+
+The [switching guide](https://peoplesearch.im/developers/migrate/proxycurl-alternative) lists the endpoints that work, their prices and the fields that come back empty.
+
+In new code, this package does the same work:
 
 | Proxycurl endpoint | `peoplesearch` method |
 | :--- | :--- |
@@ -148,8 +157,6 @@ Proxycurl shut down on July 4, 2025. Replace the four core Proxycurl calls direc
 | Company Profile (`/api/linkedin/company`) | `client.lookup_company(url)` |
 | Person / Employee Search | `client.deliver_people("Engineers at stripe.com", count=25, with_email=True)` |
 | Work Email Lookup | `client.find_linkedin_email(url)` or `client.find_work_email(first, last, domain)` |
-
-See the full [Proxycurl alternatives migration guide](https://peoplesearch.im/blog/best-proxycurl-alternatives-for-developers).
 
 Full docs: [peoplesearch.im/developers](https://peoplesearch.im/developers) | Pricing: [peoplesearch.im/pricing](https://peoplesearch.im/pricing) | MCP Server: [peoplesearch.im/mcp](https://peoplesearch.im/mcp)
 
