@@ -66,7 +66,7 @@ class PeopleSearchClientTest(unittest.TestCase):
         self.assertEqual(_MockHandler.last_request["path"], "/api/v1/tools")
         self.assertEqual(
             _MockHandler.last_request["body"],
-            {"tool": "work-email-finder", "input": {"firstname": "Jane", "lastname": "Smith", "companyOrDomain": "stripe.com"}},
+            {"tool": "work-email-finder", "input": {"firstname": "Jane", "lastname": "Smith", "domainOrCompany": "stripe.com"}},
         )
 
     def test_openai_tool_dispatch(self):

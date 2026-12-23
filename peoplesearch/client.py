@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 DEFAULT_BASE_URL = "https://peoplesearch.im"
 DEFAULT_TIMEOUT = 30.0
-USER_AGENT = "peoplesearch-python/0.4.1"
+USER_AGENT = "peoplesearch-python/0.4.4"
 
 
 class PeopleSearchError(Exception):
@@ -274,7 +274,7 @@ class PeopleSearchClient:
         """Find and live-verify a person's work email by name and company or domain."""
         return self.run_tool(
             "work-email-finder",
-            {"firstname": firstname, "lastname": lastname, "companyOrDomain": company_or_domain},
+            {"firstname": firstname, "lastname": lastname, "domainOrCompany": company_or_domain},
         )
 
     def verify_email(self, email: str) -> Dict[str, Any]:
