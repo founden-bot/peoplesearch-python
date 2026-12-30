@@ -19,6 +19,7 @@ class _MockHandler(BaseHTTPRequestHandler):
             "method": method,
             "path": self.path,
             "auth": self.headers.get("Authorization"),
+            "ua": self.headers.get("User-Agent"),
             "body": json.loads(raw) if raw else None,
         }
         if self.path == "/api/v1/error":
@@ -70,13 +71,53 @@ class PeopleSearchClientTest(unittest.TestCase):
         )
 
     def test_openai_tool_dispatch(self):
-        self.assertEqual(len(OPENAI_TOOLS), 5)
+        self.assertEqual(len(OPENAI_TOOLS), 6)
         client = PeopleSearchClient(api_key="sk_sift_test", base_url=self.base_url)
         client.run_openai_tool("verify_email", {"email": "contact@stripe.com"})
         self.assertEqual(
             _MockHandler.last_request["body"],
             {"tool": "email-verifier", "input": {"email": "contact@stripe.com"}},
         )
+        client.run_openai_tool(
+            "find_people_at_companies",
+            {"companies": ["stripe.com", "linear.app"], "who": "VP Sales", "per_company": 2, "with_email": True},
+        )
+        self.assertEqual(_MockHandler.last_request["path"], "/api/v1/companies/people")
+        self.assertEqual(
+            _MockHandler.last_request["body"],
+            {"companies": ["stripe.com", "linear.app"], "who": "VP Sales", "perCompany": 2, "withEmail": True},
+        )
+
+    def test_q1_batch_hiring_manager_and_account_endpoints(self):
+        client = PeopleSearchClient(api_key="sk_sift_test", base_url=self.base_url)
+        client.search_people("Head of Sales", limit=5, pay_past_free=True, reference="run-1")
+        self.assertEqual(_MockHandler.last_request["ua"], "peoplesearch-python/0.5.0")
+        self.assertEqual(
+            _MockHandler.last_request["body"],
+            {"entity": "people", "query": "Head of Sales", "limit": 5, "payPastFree": True, "reference": "run-1"},
+        )
+
+        client.people_at_companies(["stripe.com"], who="CTO", per_company=1, with_email=True)
+        self.assertEqual(_MockHandler.last_request["path"], "/api/v1/companies/people")
+        self.assertEqual(
+            _MockHandler.last_request["body"],
+            {"companies": ["stripe.com"], "who": "CTO", "perCompany": 1, "withEmail": True},
+        )
+
+        client.find_hiring_manager(job="Staff Engineer", company="Linear", site="linear.app")
+        self.assertEqual(_MockHandler.last_request["path"], "/api/v1/hiring-manager")
+        self.assertEqual(
+            _MockHandler.last_request["body"],
+            {"job": "Staff Engineer", "company": "Linear", "site": "linear.app"},
+        )
+
+        client.usage(since="2026-12-01", limit=20, page=2)
+        self.assertEqual(_MockHandler.last_request["method"], "GET")
+        self.assertEqual(_MockHandler.last_request["path"], "/api/v1/usage?since=2026-12-01&limit=20&page=2")
+
+        client.check_removals([{"email": "jane@stripe.com"}])
+        self.assertEqual(_MockHandler.last_request["path"], "/api/v1/removals/check")
+        self.assertEqual(_MockHandler.last_request["body"], {"people": [{"email": "jane@stripe.com"}]})
 
     def test_error_raises_structured_exception(self):
         client = PeopleSearchClient(api_key="sk_sift_test", base_url=self.base_url)
