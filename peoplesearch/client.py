@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 DEFAULT_BASE_URL = "https://peoplesearch.im"
 DEFAULT_TIMEOUT = 30.0
-USER_AGENT = "peoplesearch-python/0.4.6"
+USER_AGENT = "peoplesearch-python/0.5.0"
 
 
 class PeopleSearchError(Exception):
@@ -42,6 +42,10 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
                         "description": "Plain-English description of the people to find (role, company, location, industry).",
                     },
                     "limit": {"type": "integer", "minimum": 1, "maximum": 25},
+                    "pay_past_free": {
+                        "type": "boolean",
+                        "description": "Spend 1 credit to run a search once the free daily search limit is reached.",
+                    },
                 },
                 "required": ["query"],
             },
@@ -58,8 +62,33 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
                     "query": {"type": "string", "description": "Plain-English search query."},
                     "count": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
                     "with_email": {"type": "boolean", "default": True},
+                    "new_only": {
+                        "type": "boolean",
+                        "description": "Skip people this account has unlocked before so recurring runs return new contacts.",
+                    },
                 },
                 "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_people_at_companies",
+            "description": "Find the same role at a list of up to 25 companies in one call, with optional live-verified work emails.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "companies": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "Up to 25 company websites, LinkedIn company URLs, or company names.",
+                    },
+                    "who": {"type": "string", "description": "Plain-English role to find at each company (e.g. 'VP Sales')."},
+                    "per_company": {"type": "integer", "minimum": 1, "maximum": 10, "default": 2},
+                    "with_email": {"type": "boolean", "default": True},
+                },
+                "required": ["companies"],
             },
         },
     },
@@ -187,8 +216,13 @@ class PeopleSearchClient:
         limit: Optional[int] = None,
         page: Optional[str] = None,
         drop: Optional[List[str]] = None,
+        pay_past_free: Optional[bool] = None,
+        reference: Optional[Any] = None,
     ) -> Dict[str, Any]:
-        """Free plain-English or structured people search returning total count and previews."""
+        """Free plain-English or structured people search returning total count and previews.
+
+        Pass ``pay_past_free=True`` to spend 1 credit when the daily free search allowance is used up.
+        """
         payload: Dict[str, Any] = {"entity": "people"}
         if query is not None:
             payload["query"] = query
@@ -200,6 +234,10 @@ class PeopleSearchClient:
             payload["page"] = page
         if drop is not None:
             payload["drop"] = drop
+        if pay_past_free is not None:
+            payload["payPastFree"] = bool(pay_past_free)
+        if reference is not None:
+            payload["reference"] = reference
         return self._request("POST", "/api/v1/search", body=payload)
 
     def search_companies(
@@ -253,16 +291,89 @@ class PeopleSearchClient:
             payload["drop"] = drop
         return self._request("POST", "/api/v1/deliver", body=payload)
 
-    def reveal_profile(self, token: str, *, with_email: Optional[bool] = None) -> Dict[str, Any]:
+    def people_at_companies(
+        self,
+        companies: List[Any],
+        *,
+        who: Optional[str] = None,
+        query: Optional[str] = None,
+        filters: Optional[Dict[str, Any]] = None,
+        per_company: Optional[int] = None,
+        with_email: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Find the same role across up to 25 companies in one request (POST /api/v1/companies/people).
+
+        Each entry in ``companies`` can be a string (website domain, LinkedIn company URL, or company name)
+        or a dict with ``website``, ``linkedin_url``, or ``name``.
+        """
+        payload: Dict[str, Any] = {"companies": companies}
+        if who is not None:
+            payload["who"] = who
+        if query is not None:
+            payload["query"] = query
+        if filters is not None:
+            payload["filters"] = filters
+        if per_company is not None:
+            payload["perCompany"] = int(per_company)
+        if with_email is not None:
+            payload["withEmail"] = bool(with_email)
+        return self._request("POST", "/api/v1/companies/people", body=payload)
+
+    def find_hiring_manager(
+        self,
+        *,
+        job: Optional[str] = None,
+        company: Optional[str] = None,
+        site: Optional[str] = None,
+        place: Optional[str] = None,
+        post: Optional[str] = None,
+        wait: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Find the likely hiring manager for a job posting or role + company (free preview with reveal token)."""
+        payload: Dict[str, Any] = {}
+        if job is not None:
+            payload["job"] = job
+        if company is not None:
+            payload["company"] = company
+        if site is not None:
+            payload["site"] = site
+        if place is not None:
+            payload["place"] = place
+        if post is not None:
+            payload["post"] = post
+        if wait is not None:
+            payload["wait"] = int(wait)
+        return self._request("POST", "/api/v1/hiring-manager", body=payload)
+
+    def reveal_profile(
+        self,
+        token: str,
+        *,
+        with_email: Optional[bool] = None,
+        reference: Optional[Any] = None,
+    ) -> Dict[str, Any]:
         """Reveal a single previewed profile by its preview token."""
         body: Dict[str, Any] = {"token": token}
         if with_email is not None:
             body["withEmail"] = bool(with_email)
+        if reference is not None:
+            body["reference"] = reference
         return self._request("POST", "/api/v1/reveal", body=body)
 
-    def get_work_email(self, person_id: str) -> Dict[str, Any]:
+    def get_work_email(
+        self,
+        person_id: str,
+        *,
+        only_if_started: Optional[bool] = None,
+        reference: Optional[Any] = None,
+    ) -> Dict[str, Any]:
         """Fetch a verified work email for an already-unlocked profile ID."""
-        return self._request("POST", "/api/v1/email", body={"id": person_id})
+        body: Dict[str, Any] = {"id": person_id}
+        if only_if_started is not None:
+            body["onlyIfStarted"] = bool(only_if_started)
+        if reference is not None:
+            body["reference"] = reference
+        return self._request("POST", "/api/v1/email", body=body)
 
     # ---- Single-Lookup Tools (/api/v1/tools) ----
 
@@ -381,17 +492,52 @@ class PeopleSearchClient:
             params["withEmail"] = "true" if with_email else "false"
         return self._request("GET", "/api/v1/contacts", params=params)
 
+    def usage(
+        self,
+        *,
+        since: Optional[str] = None,
+        limit: Optional[int] = None,
+        page: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Return credit usage history and per-reference breakdowns for the authenticated account."""
+        return self._request("GET", "/api/v1/usage", params={"since": since, "limit": limit, "page": page})
+
+    def removals(self, *, since: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, Any]:
+        """List privacy opt-out / suppression notices affecting contacts unlocked by this account."""
+        return self._request("GET", "/api/v1/removals", params={"since": since, "limit": limit})
+
+    def check_removals(self, people: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Check a batch of people (by email, linkedin_url, or id) against the live suppression list."""
+        return self._request("POST", "/api/v1/removals/check", body={"people": people})
+
+    def request_removal(self, person: Dict[str, Any]) -> Dict[str, Any]:
+        """Submit a profile removal / opt-out request (by email, linkedin_url, or id)."""
+        return self._request("POST", "/api/v1/removals", body=person)
+
     # ---- Agent Helper ----
 
     def run_openai_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a tool call matching one of OPENAI_TOOLS (kept for 0.2/0.3 code; new code uses peoplesearch.tools)."""
         if name == "search_people":
-            return self.search_people(arguments["query"], limit=arguments.get("limit"))
+            return self.search_people(
+                arguments["query"],
+                limit=arguments.get("limit"),
+                pay_past_free=arguments.get("pay_past_free"),
+            )
         if name == "deliver_people":
             return self.deliver_people(
                 arguments["query"],
                 count=arguments.get("count", 5),
                 with_email=bool(arguments.get("with_email", True)),
+                new_only=arguments.get("new_only"),
+            )
+        if name == "find_people_at_companies":
+            return self.people_at_companies(
+                arguments["companies"],
+                who=arguments.get("who"),
+                query=arguments.get("query"),
+                per_company=arguments.get("per_company"),
+                with_email=arguments.get("with_email"),
             )
         if name == "find_work_email":
             return self.find_work_email(
