@@ -83,6 +83,30 @@ class ToolsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             select_tools(["nope"])
 
+    def test_company_batch_and_hiring_manager_tools(self):
+        out = json.loads(
+            run_tool(
+                "find_people_at_companies",
+                {"companies": ["stripe.com", "linear.app"], "who": "Head of Sales", "per_company": 2, "with_email": True},
+                self.client,
+            )
+        )
+        self.assertTrue(out["ok"])
+        last = _Handler.seen[-1]
+        self.assertEqual(last["path"], "/api/v1/companies/people")
+        self.assertEqual(
+            last["body"],
+            {"companies": ["stripe.com", "linear.app"], "who": "Head of Sales", "perCompany": 2, "withEmail": True},
+        )
+
+        hm = json.loads(
+            run_tool("find_hiring_manager", {"job": "Staff Engineer", "company": "Linear"}, self.client)
+        )
+        self.assertTrue(hm["ok"])
+        last_hm = _Handler.seen[-1]
+        self.assertEqual(last_hm["path"], "/api/v1/hiring-manager")
+        self.assertEqual(last_hm["body"], {"job": "Staff Engineer", "company": "Linear"})
+
 
 if __name__ == "__main__":
     unittest.main()
