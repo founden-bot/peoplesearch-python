@@ -61,28 +61,89 @@ TOOLS: List[ToolSpec] = [
         name="search_people",
         description="Free B2B people search in plain English. Returns how many professionals match, the criteria it "
         "understood and masked previews (name initials, title, company, location). Costs nothing: use it first to "
-        "check a search before unlocking anyone.",
+        "check a search before unlocking anyone. Set pay_past_free=true to spend 1 credit if the daily free search limit is reached.",
         parameters=_obj(
-            {"query": _QUERY, "limit": {"type": "integer", "minimum": 1, "maximum": 25, "description": "Previews to return (default 10)."}},
+            {
+                "query": _QUERY,
+                "limit": {"type": "integer", "minimum": 1, "maximum": 25, "description": "Previews to return (default 10)."},
+                "pay_past_free": {"type": "boolean", "description": "Spend 1 credit to run this search once the daily free limit is reached."},
+            },
             ["query"],
         ),
-        call=lambda c, a: c.search_people(a["query"], limit=a.get("limit") or 10),
+        call=lambda c, a: c.search_people(
+            a["query"],
+            limit=a.get("limit") or 10,
+            pay_past_free=a.get("pay_past_free"),
+        ),
     ),
     ToolSpec(
         name="find_people_with_emails",
         description="Unlock the people matching a plain-English search as full profiles (name, title, company, "
         "LinkedIn URL, location) with their live-verified work emails. Costs 1 credit per person plus 1 per email "
-        "found (refunded when none is found).",
+        "found (refunded when none is found). Set new_only=true on recurring runs to skip people already unlocked.",
         parameters=_obj(
             {
                 "query": _QUERY,
                 "count": {"type": "integer", "minimum": 1, "maximum": 100, "description": "How many people to unlock (default 5)."},
                 "with_email": {"type": "boolean", "description": "Also find each person's verified work email (default true)."},
+                "new_only": {"type": "boolean", "description": "Skip people this account has unlocked before (default false)."},
             },
             ["query"],
         ),
-        call=lambda c, a: c.deliver_people(a["query"], count=int(a.get("count") or 5), with_email=bool(a.get("with_email", True))),
+        call=lambda c, a: c.deliver_people(
+            a["query"],
+            count=int(a.get("count") or 5),
+            with_email=bool(a.get("with_email", True)),
+            new_only=a.get("new_only"),
+        ),
         paid=True,
+    ),
+    ToolSpec(
+        name="find_people_at_companies",
+        description="Find the same role across a list of up to 25 companies in one call (company websites, LinkedIn "
+        "company URLs, or company names), with optional live-verified work emails. Companies with no match cost 0 credits.",
+        parameters=_obj(
+            {
+                "companies": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Up to 25 company websites, LinkedIn company URLs, or names (e.g. ['stripe.com', 'linear.app']).",
+                },
+                "who": {"type": "string", "description": "Plain-English role to find at each company (e.g. 'VP Sales' or 'Head of Engineering')."},
+                "per_company": {"type": "integer", "minimum": 1, "maximum": 10, "description": "People to unlock per company (default 2)."},
+                "with_email": {"type": "boolean", "description": "Also find each person's verified work email (default true)."},
+            },
+            ["companies"],
+        ),
+        call=lambda c, a: c.people_at_companies(
+            a["companies"],
+            who=a.get("who"),
+            per_company=a.get("per_company"),
+            with_email=a.get("with_email", True),
+        ),
+        paid=True,
+    ),
+    ToolSpec(
+        name="find_hiring_manager",
+        description="Find the likely hiring manager for a job posting URL or role + company. Free preview returning "
+        "matched hiring manager details and a reveal token.",
+        parameters=_obj(
+            {
+                "job": {"type": "string", "description": "Job title or role being hired (e.g. 'Senior Product Designer')."},
+                "company": {"type": "string", "description": "Company name (e.g. 'Linear')."},
+                "site": {"type": "string", "description": "Company website domain (e.g. 'linear.app')."},
+                "place": {"type": "string", "description": "Job location (e.g. 'San Francisco' or 'Remote')."},
+                "post": {"type": "string", "description": "Direct URL to the job posting."},
+            },
+            [],
+        ),
+        call=lambda c, a: c.find_hiring_manager(
+            job=a.get("job"),
+            company=a.get("company"),
+            site=a.get("site"),
+            place=a.get("place"),
+            post=a.get("post"),
+        ),
     ),
     ToolSpec(
         name="search_companies",
