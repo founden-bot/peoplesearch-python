@@ -25,12 +25,24 @@ client = PeopleSearchClient()  # reads PEOPLESEARCH_API_KEY from environment
 preview = client.search_people("Heads of Engineering at Series A startups in London")
 print(preview["total"], len(preview.get("results", [])))
 
-# 2. Deliver full profiles + live verified work emails
+# 2. Deliver full profiles + live verified work emails (use new_only=True on scheduled runs)
 leads = client.deliver_people(
     "VP Sales at SaaS companies in New York",
     count=10,
     with_email=True,
+    new_only=True,
 )
+
+# 2b. Account-based batch: find the same role across up to 25 companies in one call
+abm = client.people_at_companies(
+    ["stripe.com", "linear.app", "vercel.com"],
+    who="Head of Engineering",
+    per_company=2,
+    with_email=True,
+)
+
+# 2c. Find the likely hiring manager for a job posting or role + company (free preview)
+hm = client.find_hiring_manager(job="Staff Backend Engineer", company="Linear", site="linear.app")
 
 # 3. Find a verified work email by name + company/domain (refunded on miss)
 email = client.find_work_email(
@@ -51,11 +63,12 @@ company = client.lookup_company("https://www.linkedin.com/company/stripe")
 # 7. Real-time email verification
 verdict = client.verify_email("contact@stripe.com")
 
-# 8. Check credit balance
+# 8. Check credit balance and usage history
 print(client.credits())
+print(client.usage(limit=20))
 ```
 
-Running it on a schedule? The same request brings the same people, and the ones you own are free. Add `new_only=True` to skip everyone your account has unlocked before, so each run brings the next people.
+Running on a schedule? Pass `new_only=True` to `deliver_people()` to skip everyone your account has unlocked before, and `pay_past_free=True` to `search_people()` if you want to spend 1 credit per search once the daily free search allowance is used up.
 
 ## Recipe: a CSV of companies to contacts
 
@@ -74,15 +87,18 @@ A company where nobody holds the role is skipped for free, and the run stops cle
 export PEOPLESEARCH_API_KEY="sk_sift_..."
 
 peoplesearch search "CFOs at fintech startups in Berlin"
+peoplesearch company-people stripe.com linear.app --who "Head of Engineering" --per 2 --with-email
+peoplesearch hiring-manager --job "Staff Backend Engineer" --company "Linear" --site linear.app
 peoplesearch email --first Jane --last Smith --company stripe.com
 peoplesearch verify contact@stripe.com
 peoplesearch linkedin https://www.linkedin.com/in/williamhgates
 peoplesearch credits
+peoplesearch usage --limit 10
 ```
 
 ## Framework integrations
 
-Each package wraps `peoplesearch.tools` (below), so every framework gets the same 9 tools with the same names, schemas and
+Each package wraps `peoplesearch.tools` (below), so every framework gets the same 11 tools with the same names, schemas and
 top-up link. Each is tested against the framework's current release.
 
 | Framework | Install | Guide |
@@ -111,9 +127,9 @@ When you need more credits, [buy 100 for $5](https://peoplesearch.im/pricing?pac
 
 ## AI agent tools for any framework (`peoplesearch.tools`)
 
-`peoplesearch.tools` is the one definition of the agent tools (9 of them: `search_people`, `find_people_with_emails`,
-`search_companies`, `find_work_email`, `find_email_from_linkedin`, `lookup_linkedin_profile`, `verify_email`,
-`company_intel`, `check_credits`). Every framework package wraps it, so the names, descriptions and schemas an agent
+`peoplesearch.tools` is the one definition of the agent tools (11 of them: `search_people`, `find_people_with_emails`,
+`find_people_at_companies`, `find_hiring_manager`, `search_companies`, `find_work_email`, `find_email_from_linkedin`,
+`lookup_linkedin_profile`, `verify_email`, `company_intel`, `check_credits`). Every framework package wraps it, so the names, descriptions and schemas an agent
 reads are the same everywhere. `run_tool` returns a JSON string and never raises: when the account runs out of credits
 the answer carries a one-click top-up link (`top_up_url`) for the agent to hand the user.
 
@@ -135,7 +151,7 @@ for call in reply.choices[0].message.tool_calls or []:
 
 - **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
 - **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 (5,600 credits). Credits are valid for 12 months from purchase.
-- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over every month.
+- **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over for up to 12 months.
 - **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
 
 ## Migrating from Proxycurl
@@ -185,4 +201,4 @@ Use the same PeopleSearch.im API key and shared credit balance ($0 seat fees) ac
 - **Claude (Claude.ai, Desktop, Claude Code):** [Claude MCP & Official Plugin Guide](https://peoplesearch.im/mcp/claude)
 - **Perplexity (Desktop, Comet, Sonar workflows):** [Perplexity MCP Prospecting Guide](https://peoplesearch.im/mcp/perplexity)
 - **Gemini CLI:** Official Gemini CLI Extensions Gallery (`gemini extensions install https://github.com/founden-bot/peoplesearch-mcp`)
-- **Pricing:** 10 free credits on signup, Monthly Rollover Plans from $19/mo (unused credits roll over, cancel anytime), or one-time packs from $5, valid for 12 months, at [peoplesearch.im/pricing](https://peoplesearch.im/pricing).
+- **Pricing:** 10 free credits on signup, Monthly Rollover Plans from $19/mo (unused credits roll over for up to 12 months, cancel anytime), or one-time packs from $5 (valid for 12 months) at [peoplesearch.im/pricing](https://peoplesearch.im/pricing).
