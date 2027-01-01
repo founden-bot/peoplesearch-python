@@ -150,7 +150,7 @@ for call in reply.choices[0].message.tool_calls or []:
 ## Pricing
 
 - **Free starter credits:** 10 free credits on sign-up, plus free people and company search.
-- **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 (5,600 credits). Credits are valid for 12 months from purchase.
+- **Pay-as-you-go credit packs:** from $5 (100 credits) to $150 Agency (5,600 credits), $299 Enterprise Bulk (11,000 credits), and $499 Volume Team (19,000 credits, $0.026/cr). Credits are valid for 12 months from purchase, with optional threshold Auto-Top-Up on $19 to $499 packs and $0 seat fees ([Teams & estimator](https://peoplesearch.im/teams?utm_source=github&utm_medium=readme&utm_campaign=python-sdk)).
 - **Monthly Rollover Plans:** Starter ($19/mo, 600 credits), Growth ($49/mo, 1,800 credits), or Agency ($149/mo, 6,000 credits). Unused credits roll over for up to 12 months.
 - **Pay per call without an API key:** Autonomous agents can also call `/api/pay/*` with USDC via x402 (Base) or MPP (Tempo).
 
@@ -202,3 +202,10 @@ Use the same PeopleSearch.im API key and shared credit balance ($0 seat fees) ac
 - **Perplexity (Desktop, Comet, Sonar workflows):** [Perplexity MCP Prospecting Guide](https://peoplesearch.im/mcp/perplexity)
 - **Gemini CLI:** Official Gemini CLI Extensions Gallery (`gemini extensions install https://github.com/founden-bot/peoplesearch-mcp`)
 - **Pricing:** 10 free credits on signup, Monthly Rollover Plans from $19/mo (unused credits roll over for up to 12 months, cancel anytime), or one-time packs from $5 (valid for 12 months) at [peoplesearch.im/pricing](https://peoplesearch.im/pricing).
+
+## High-Volume Packs ($5 to $499), Auto-Top-Up & Teams
+
+- **One-time prepaid packs (valid for 12 months, $0 seat fees):** Trial **$5** (100 cr; 150 cr with week-1 +50% Welcome bonus), Starter **$19** (500 cr), Scale **$50** (1,800 cr), Agency **$150** (5,600 cr), Enterprise Bulk **$299** (11,000 cr), and Volume Team **$499** (19,000 cr, $0.026/cr).
+- **Threshold Auto-Top-Up:** Opt in on any $19 to $499 pack so your balance refills automatically at 50 credits (configurable threshold 5 to 10,000 cr and monthly cap up to $20,000/mo, off anytime).
+- **Verified-only CSV deliverability & zero duplicate spend:** Separate mail-server-confirmed (`Verified`) addresses from uncertain rows, refund unfound emails automatically, skip previously unlocked people (`newOnly` / `new_only`), and download instant Stripe PDF team invoices.
+- **Built for recruiters, outbound sales teams, researchers, and AI-agent developers:** Estimate shared team credit pools at <https://peoplesearch.im/teams?utm_source=github&utm_medium=readme>, or read the [2027 pay-as-you-go contact lookup guide](https://peoplesearch.im/blog/pay-as-you-go-b2b-contact-lookup-without-annual-contracts-2027?utm_source=github&utm_medium=readme).
