@@ -91,7 +91,7 @@ class PeopleSearchClientTest(unittest.TestCase):
     def test_q1_batch_hiring_manager_and_account_endpoints(self):
         client = PeopleSearchClient(api_key="sk_sift_test", base_url=self.base_url)
         client.search_people("Head of Sales", limit=5, pay_past_free=True, reference="run-1")
-        self.assertEqual(_MockHandler.last_request["ua"], "peoplesearch-python/0.5.0")
+        self.assertEqual(_MockHandler.last_request["ua"], "peoplesearch-python/0.5.1")
         self.assertEqual(
             _MockHandler.last_request["body"],
             {"entity": "people", "query": "Head of Sales", "limit": 5, "payPastFree": True, "reference": "run-1"},
