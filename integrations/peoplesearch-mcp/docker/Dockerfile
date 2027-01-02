@@ -3,7 +3,7 @@
 FROM python:3.13-slim
 
 # Docker MCP Catalog builds without build args, so the default is the current PyPI release (the release workflow passes its tag).
-ARG VERSION=0.1.0
+ARG VERSION=0.1.1
 LABEL io.modelcontextprotocol.server.name="im.peoplesearch/email-finder" \
       org.opencontainers.image.title="peoplesearch-mcp" \
       org.opencontainers.image.description="MCP server for PeopleSearch.im: B2B people search, verified work emails, LinkedIn lookups and company intelligence" \

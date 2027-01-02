@@ -22,7 +22,7 @@ from google.genai import types
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool_dict, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 INTEGRATION = f"google-adk-peoplesearch/{__version__}"
 
 __all__ = ["PeopleSearchTool", "get_tools", "__version__"]

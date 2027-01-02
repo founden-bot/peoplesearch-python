@@ -10,7 +10,7 @@ on), generated from ``peoplesearch.tools.TOOLS``.
 
 from .tools import TOOL_CLASSES, PeopleSearchBaseTool, get_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # One class per core tool, importable by name: SearchPeopleTool, FindPeopleWithEmailsTool, SearchCompaniesTool,
 # FindWorkEmailTool, FindEmailFromLinkedinTool, LookupLinkedinProfileTool, VerifyEmailTool, CompanyIntelTool,

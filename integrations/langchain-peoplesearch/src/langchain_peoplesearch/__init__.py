@@ -10,6 +10,6 @@ ones every PeopleSearch.im framework integration shares.
 
 from .toolkit import PeopleSearchToolkit, get_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["PeopleSearchToolkit", "get_tools", "__version__"]

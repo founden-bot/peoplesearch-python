@@ -17,7 +17,7 @@ from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool, select_tools
 from pydantic_ai import FunctionToolset, Tool
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 INTEGRATION = f"pydantic-ai-peoplesearch/{__version__}"
 
 __all__ = ["peoplesearch_tools", "peoplesearch_toolset", "__version__"]

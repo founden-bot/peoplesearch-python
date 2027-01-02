@@ -19,7 +19,7 @@ from agno.tools.function import Function
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["PeopleSearchTools", "__version__"]
 
 INTEGRATION = f"agno-peoplesearch/{__version__}"

@@ -17,7 +17,7 @@ from mcp.server.stdio import stdio_server
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import TOOLS, run_tool, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["build_server", "main", "__version__"]
 
 INTEGRATION = f"peoplesearch-mcp/{__version__}"

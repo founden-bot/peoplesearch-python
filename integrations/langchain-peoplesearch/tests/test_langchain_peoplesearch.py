@@ -90,7 +90,7 @@ class LangChainToolsTest(unittest.TestCase):
         self.assertEqual(len(tools), len(TOOLS))
         from langchain_peoplesearch.toolkit import _make_client
 
-        self.assertIn("langchain-peoplesearch/0.1.0", _make_client("sk_test").user_agent)
+        self.assertIn("langchain-peoplesearch/0.1.1", _make_client("sk_test").user_agent)
 
 
 if __name__ == "__main__":
