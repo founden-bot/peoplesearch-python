@@ -17,7 +17,7 @@ from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import TOOLS, ToolSpec, run_tool, select_tools
 from smolagents import Tool
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 INTEGRATION = f"smolagents-peoplesearch/{__version__}"
 
 __all__ = ["PeopleSearchTool", "TOOL_CLASSES", "get_tools", "__version__"]

@@ -16,7 +16,7 @@ from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool, select_tools
 from pydantic import BaseModel, Field, create_model
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["PeopleSearchTool", "get_tools", "__version__"]
 
 INTEGRATION = f"autogen-peoplesearch/{__version__}"

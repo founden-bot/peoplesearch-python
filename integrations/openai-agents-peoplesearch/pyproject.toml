@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openai-agents-peoplesearch"
-version = "0.1.0"
+version = "0.1.1"
 description = "PeopleSearch.im tools for the OpenAI Agents SDK: free B2B people search, verified work emails and company intelligence, as function tools or a hosted MCP tool."
 readme = "README.md"
 license = {text = "MIT"}
@@ -23,7 +23,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-  "peoplesearch>=0.4.1",
+  "peoplesearch>=0.5.1",
   "openai-agents>=0.27",
 ]
 

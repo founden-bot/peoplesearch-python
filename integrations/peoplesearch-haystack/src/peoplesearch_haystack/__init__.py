@@ -9,6 +9,6 @@ The tools are plain ``haystack.tools.Tool`` objects generated from ``peoplesearc
 
 from .tools import PeopleSearchToolset, get_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["PeopleSearchToolset", "get_tools", "__version__"]

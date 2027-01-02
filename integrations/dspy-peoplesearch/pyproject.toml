@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-peoplesearch"
-version = "0.1.0"
+version = "0.1.1"
 description = "PeopleSearch.im tools for DSPy ReAct agents: B2B people search, verified work emails and company intelligence."
 readme = "README.md"
 license = {text = "MIT"}
@@ -37,7 +37,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-  "peoplesearch>=0.4.1",
+  "peoplesearch>=0.5.1",
   "dspy>=3.5",
 ]
 

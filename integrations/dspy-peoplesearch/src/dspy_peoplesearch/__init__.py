@@ -17,7 +17,7 @@ import dspy
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["get_tools", "__version__"]
 
 INTEGRATION = f"dspy-peoplesearch/{__version__}"

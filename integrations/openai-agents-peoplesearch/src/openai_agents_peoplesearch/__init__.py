@@ -25,7 +25,7 @@ from agents.tool_context import ToolContext
 from peoplesearch import PeopleSearchClient
 from peoplesearch.tools import ToolSpec, run_tool, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 INTEGRATION = f"openai-agents-peoplesearch/{__version__}"
 MCP_URL = "https://peoplesearch.im/api/mcp"
 
