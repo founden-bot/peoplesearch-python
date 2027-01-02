@@ -239,3 +239,7 @@ Enterprise teams can also procure metered hourly usage (**$0.04/credit**, AWS St
 - **Windmill Workflows:** `npm install windmill-peoplesearch@1.0.0`
 - **Proxycurl Drop-in Replacement:** `npm install peoplesearch-proxycurl-shim@1.2.0`
 - **Q1 2027 Verified Accuracy Dataset (DOI):** https://doi.org/10.5281/zenodo.25889070
+- **AWS Strands Agents + Amazon Bedrock Example:** `examples/aws_strands_bedrock_recruiting_agent.py` (works with AWS Marketplace billing or self-serve API keys)
+- **Anthropic Claude Agent SDK + Remote MCP Example:** `examples/claude_agent_sdk_sales_ops.py`
+- **Official MCP Registry (`v1.10.2`) & OCI Docker Image:** `im.peoplesearch/email-finder` | `ghcr.io/founden-bot/peoplesearch-mcp:0.1.1` (11 tools)
+- **Open Agent Discovery & AI Docs:** [Global A2A Registry](https://www.a2a-registry.org/agent/im.peoplesearch.peoplesearchim) | [Context7 AI Docs](https://context7.com/founden-bot/peoplesearch-claude-gemini-perplexity-kit) | [skills.sh](https://skills.sh/founden-bot/peoplesearch-claude-gemini-perplexity-kit)
